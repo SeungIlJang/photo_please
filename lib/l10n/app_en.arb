@@ -1,0 +1,11 @@
+{
+  "@@locale":"en", "appName":"Photo Please", "headline":"Take a photo with the composition you want.",
+  "newReference":"Capture Reference", "newReferenceHint":"Photograph the scene first", "matchPhoto":"Match a Photo", "matchPhotoHint":"Overlay a library photo on the camera",
+  "settings":"Settings", "tutorial":"How to Use", "privacy":"Privacy Policy", "error":"Error", "cameraError":"Could not open the camera", "noCamera":"No camera available", "retry":"Retry",
+  "captureError":"Could not take photo", "flashUnavailable":"Flash unavailable", "imageError":"Could not display photo", "back":"Back", "guide":"Person guide", "grid":"Grid", "flash":"Flash", "alignHint":"Align the transparent photo with the scene.",
+  "reference":"Reference", "compare":"Compare", "shutter":"Take photo", "switchCamera":"Switch camera", "setComposition":"Set Composition", "delete":"Delete", "reset":"Clear all", "recenter":"Recenter", "ready":"Ready to Shoot",
+  "guide_full":"One person", "guide_upper":"Upper body", "guide_couple":"Couple", "guide_group3":"Three people", "guide_group4":"Four people", "result":"Photo Result", "home":"Home", "retake":"Retake", "share":"Share Photo", "save":"Save Photo", "saved":"Saved", "saveError":"Save failed", "shareError":"Share failed",
+  "language":"App language", "system":"System", "defaultOpacity":"Default opacity", "level":"Level indicator", "done":"Done",
+  "step1":"Photograph your desired background.", "step2":"Place a person guide in the photo.", "step3":"Hand the phone to someone else.", "step4":"Align the transparent photo with the live scene.", "step5":"Press the shutter to complete the photo.",
+  "privacyBody":"Photos are processed on your device. This app does not send photos to its own server. Saving copies a photo to your system gallery. Sharing passes it to the system share sheet. Development builds use Google AdMob test ads; the ad SDK may process device and network information. Production ads and consent must be configured before release."
+}

@@ -1,0 +1,467 @@
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'models.dart';
+import 'services.dart';
+import 'camera_screen.dart';
+import 'guide_editor.dart';
+import 'ads.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final settings = AppSettings();
+  final storage = AppStorage();
+  await storage.load(settings);
+  runApp(PhotoPleaseApp(settings: settings, storage: storage));
+}
+
+class PhotoPleaseApp extends StatefulWidget {
+  const PhotoPleaseApp({
+    super.key,
+    required this.settings,
+    required this.storage,
+  });
+  final AppSettings settings;
+  final AppStorage storage;
+  @override
+  State<PhotoPleaseApp> createState() => _PhotoPleaseAppState();
+}
+
+class _PhotoPleaseAppState extends State<PhotoPleaseApp> {
+  AppStrings? strings;
+  @override
+  void initState() {
+    super.initState();
+    widget.settings.addListener(_load);
+    _load();
+  }
+
+  Future<void> _load() async {
+    final language = widget.settings.language == 'system'
+        ? WidgetsBinding.instance.platformDispatcher.locale.languageCode
+        : widget.settings.language;
+    final value = await AppStrings.load(language);
+    if (mounted) setState(() => strings = value);
+  }
+
+  @override
+  void dispose() {
+    widget.settings.removeListener(_load);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = strings;
+    if (t == null)
+      return const MaterialApp(
+        home: Scaffold(body: Center(child: CircularProgressIndicator())),
+      );
+    return MaterialApp(
+      title: t.t('appName'),
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorSchemeSeed: const Color(0xffff6b35),
+        scaffoldBackgroundColor: const Color(0xfff8f9fa),
+      ),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.dark,
+        colorSchemeSeed: const Color(0xffff6b35),
+      ),
+      home: HomeScreen(
+        strings: t,
+        settings: widget.settings,
+        storage: widget.storage,
+      ),
+    );
+  }
+}
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({
+    super.key,
+    required this.strings,
+    required this.settings,
+    required this.storage,
+  });
+  final AppStrings strings;
+  final AppSettings settings;
+  final AppStorage storage;
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  bool busy = false;
+  String t(String key) => widget.strings.t(key);
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.settings.tutorialDone) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => TutorialScreen(
+                strings: widget.strings,
+                settings: widget.settings,
+                storage: widget.storage,
+              ),
+            ),
+          );
+        }
+      });
+    }
+  }
+
+  void error(Object e) => ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text('${t('error')}: $e')));
+
+  Future<void> _gallery() async {
+    if (busy) return;
+    setState(() => busy = true);
+    String? temporaryPath;
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        requestFullMetadata: false,
+      );
+      if (picked == null) return;
+      temporaryPath = await widget.storage.keepTemporary(picked.path);
+      final reference = await readReference(temporaryPath);
+      if (!mounted) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => CameraScreen(
+            reference: reference,
+            strings: widget.strings,
+            settings: widget.settings,
+            storage: widget.storage,
+          ),
+        ),
+      );
+    } catch (e) {
+      if (mounted) error(e);
+    } finally {
+      if (temporaryPath != null) {
+        await widget.storage.removeTemporary(temporaryPath);
+      }
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _referenceCamera() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CameraScreen(
+          strings: widget.strings,
+          settings: widget.settings,
+          storage: widget.storage,
+          onCapture: (path, lens) async {
+            try {
+              final reference = await readReference(path, lens: lens);
+              if (!mounted) return;
+              await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => GuideEditorScreen(
+                    reference: reference,
+                    strings: widget.strings,
+                    settings: widget.settings,
+                    storage: widget.storage,
+                  ),
+                ),
+              );
+            } finally {
+              await widget.storage.removeTemporary(path);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(t('appName')),
+      actions: [
+        IconButton(
+          tooltip: t('settings'),
+          icon: const Icon(Icons.settings_outlined),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => SettingsScreen(
+                strings: widget.strings,
+                settings: widget.settings,
+                storage: widget.storage,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+    body: SafeArea(
+      child: Column(
+        children: [
+          Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Icon(
+                        Icons.camera_outlined,
+                        size: 72,
+                        color: Color(0xffff6b35),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        t('headline'),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: 36),
+                      _ActionCard(
+                        icon: Icons.camera_alt_outlined,
+                        title: t('newReference'),
+                        subtitle: t('newReferenceHint'),
+                        onTap: _referenceCamera,
+                      ),
+                      const SizedBox(height: 16),
+                      _ActionCard(
+                        icon: Icons.photo_library_outlined,
+                        title: t('matchPhoto'),
+                        subtitle: t('matchPhotoHint'),
+                        onTap: busy ? null : _gallery,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => TutorialScreen(
+                  strings: widget.strings,
+                  settings: widget.settings,
+                  storage: widget.storage,
+                ),
+              ),
+            ),
+            child: Text(t('tutorial')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => PrivacyScreen(strings: widget.strings),
+              ),
+            ),
+            child: Text(t('privacy')),
+          ),
+          const BannerAdWidget(),
+        ],
+      ),
+    ),
+  );
+}
+
+class _ActionCard extends StatelessWidget {
+  const _ActionCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String title, subtitle;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) => Card(
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Row(
+          children: [
+            Icon(icon, size: 40),
+            const SizedBox(width: 20),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 4),
+                  Text(subtitle),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({
+    super.key,
+    required this.strings,
+    required this.settings,
+    required this.storage,
+  });
+  final AppStrings strings;
+  final AppSettings settings;
+  final AppStorage storage;
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  String t(String key) => widget.strings.t(key);
+  void save() {
+    widget.storage.save(widget.settings);
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(t('settings'))),
+    body: ListView(
+      children: [
+        ListTile(
+          title: Text(t('language')),
+          trailing: DropdownButton<String>(
+            value: widget.settings.language,
+            items: ['system', 'ko', 'en', 'ja']
+                .map(
+                  (v) => DropdownMenuItem(
+                    value: v,
+                    child: Text(
+                      v == 'system'
+                          ? t('system')
+                          : {'ko': '한국어', 'en': 'English', 'ja': '日本語'}[v]!,
+                    ),
+                  ),
+                )
+                .toList(),
+            onChanged: (v) {
+              if (v != null) {
+                widget.settings.update(language: v);
+                save();
+              }
+            },
+          ),
+        ),
+        ListTile(
+          title: Text(t('defaultOpacity')),
+          subtitle: Slider(
+            value: widget.settings.opacity,
+            onChanged: (v) {
+              widget.settings.update(opacity: v);
+              save();
+            },
+          ),
+        ),
+        SwitchListTile(
+          title: Text(t('grid')),
+          value: widget.settings.grid,
+          onChanged: (v) {
+            widget.settings.update(grid: v);
+            save();
+          },
+        ),
+        ListTile(
+          title: Text(t('tutorial')),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => TutorialScreen(
+                strings: widget.strings,
+                settings: widget.settings,
+                storage: widget.storage,
+              ),
+            ),
+          ),
+        ),
+        ListTile(
+          title: Text(t('privacy')),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => PrivacyScreen(strings: widget.strings),
+            ),
+          ),
+        ),
+        const ListTile(title: Text('0.1.0')),
+      ],
+    ),
+  );
+}
+
+class TutorialScreen extends StatelessWidget {
+  const TutorialScreen({
+    super.key,
+    required this.strings,
+    required this.settings,
+    required this.storage,
+  });
+  final AppStrings strings;
+  final AppSettings settings;
+  final AppStorage storage;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(strings.t('tutorial'))),
+    body: SafeArea(
+      child: Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              itemCount: 5,
+              itemBuilder: (_, i) => ListTile(
+                leading: CircleAvatar(child: Text('${i + 1}')),
+                title: Text(strings.t('step${i + 1}')),
+              ),
+            ),
+          ),
+          FilledButton(
+            onPressed: () {
+              settings.update(tutorialDone: true);
+              storage.save(settings);
+              Navigator.pop(context);
+            },
+            child: Text(strings.t('done')),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class PrivacyScreen extends StatelessWidget {
+  const PrivacyScreen({super.key, required this.strings});
+  final AppStrings strings;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(strings.t('privacy'))),
+    body: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Text(strings.t('privacyBody')),
+    ),
+  );
+}

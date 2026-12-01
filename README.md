@@ -1,0 +1,34 @@
+# Photo Please / 사진 찍어주세요
+
+Flutter 3.50.1 / Dart 3.14 MVP. A reference photo is shown over the live camera. The shutter saves the camera plugin's original capture file; guide and reference layers are never composited into the photo.
+
+## Run
+
+1. Install Flutter and Android SDK or Xcode, then run `flutter pub get`.
+2. Connect an Android or iOS device and run `flutter run`.
+3. Permit camera access. Gallery selection uses the system picker.
+
+**Match a Photo** opens the system gallery and then immediately shows the selected photo at the saved opacity over the live camera. **Capture Reference** continues through the person guide editor.
+
+The Android debug APK is built with `flutter build apk --debug`. On macOS, validate iOS with `flutter build ios --debug --no-codesign`.
+
+## Design choices
+
+- In the guide editor, tap a guide type to add it. Each added guide has a selectable chip with an × to remove it. **Recenter** restores the selected guide's default position, size and rotation. **Clear all** removes every guide.
+- The editor and both camera stages use the same 4:3 composition frame (3:4 in portrait). The preview, reference image and normalized person guide share that clipped frame. The reference uses `BoxFit.cover` with a centered crop. A gallery photo with a different aspect ratio is cropped in the frame; the original file remains intact. Touch focus coordinates are transformed back through the preview crop.
+- Reference and final captures use `ResolutionPreset.high` and the same lens direction when available. Device dependent capture/preview field of view and orientation still require physical device checks.
+- Working images are copied to the app cache and removed when their workflow closes. Only the explicit Save action copies the final image to the system gallery. Share opens the system share sheet.
+- The camera screen has no ads. Debug builds use Google's official test banner IDs on Home and Result. Release builds have ads disabled until production IDs and a regional consent flow are configured.
+- The level indicator, selectable aspect ratios, adjustable gallery crop, guide color selector and production AdMob consent are pending. A custom launcher icon and color splash are included.
+
+## Packages
+
+`camera ^0.12.2`, `image_picker ^1.2.4`, `shared_preferences ^2.5.5`, `path_provider ^2.1.6`, `gal ^3.0.1`, `share_plus ^13.3.1`, `google_mobile_ads ^9.2.0`, plus Flutter, `flutter_lints ^6.0.0` and `flutter_launcher_icons ^0.14.4` for development. Exact resolved versions are in `pubspec.lock`.
+
+## Release configuration
+
+Replace `com.example.photo_please` with your Android application ID and iOS bundle ID. Replace the test AdMob application IDs in the platform manifests and test banner IDs in `lib/ads.dart` only after adding a consent flow where required. Configure app store privacy disclosures and review `PRIVACY_POLICY.md`. Create a signing key / Apple signing profile and app icon before publishing.
+
+## Validation
+
+Run `dart format lib test`, `flutter analyze`, `flutter test`, and `flutter build apk --debug`. Physical Android and iPhone validation remains necessary for camera alignment, permission changes, flash, front camera mirroring, gallery save and orientation.

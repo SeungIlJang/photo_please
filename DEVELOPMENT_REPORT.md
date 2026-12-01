@@ -1,0 +1,59 @@
+# 개발 결과 보고서
+
+작성일: 2026-11-30 (Asia/Seoul)
+
+## 구현 완료
+
+- Flutter Android/iOS 프로젝트, Material 3 홈 화면, 최초 실행 사용 방법, 설정 및 개인정보 안내
+- 실제 카메라 미리보기와 원본 파일 촬영, 전후면 전환, 플래시, 터치 초점, 핀치 줌, 앱 생명주기 재초기화
+- 참고 사진 촬영 또는 시스템 갤러리 선택, 캐시 임시 보관 및 작업 종료 시 정리
+- `사진 따라 찍기`는 갤러리 선택 직후 반투명 오버레이 카메라로 바로 이동; `새 구도 촬영`은 인물 가이드 편집 유지
+- 인물 가이드 5종 추가, 선택, 이동, 확대·축소, 회전, 초기화, 삭제; 표시 영역 기준 정규화 좌표
+- 추가한 가이드마다 삭제(×) 버튼 제공. `초기화`는 전체 가이드 삭제, `제자리`는 선택 가이드 위치·크기·회전 복원
+- 참고 사진 오버레이의 0~100% 불투명도 조절, 숨기기, 누르고 비교, 가이드/격자 표시
+- 편집·카메라 공통 4:3 구도 영역, 중앙 Crop 좌표와 터치 초점 보정, 카메라 초기화·해제 작업 직렬화
+- 원본 촬영 파일의 갤러리 저장, 시스템 공유, 확대, 참고 사진과 나란히 비교, 다시 찍기
+- 한국어·영어·일본어 ARB 리소스, 로컬 설정 저장
+- 홈/결과 화면의 AdMob 테스트 배너, 앱 아이콘, 오렌지 스플래시
+
+## 주요 파일
+
+- `lib/main.dart`: 앱, 홈, 설정, 사용 방법, 개인정보 화면
+- `lib/camera_screen.dart`: 카메라 생명주기와 촬영 화면
+- `lib/guide_editor.dart`, `lib/guide_painter.dart`, `lib/composition_geometry.dart`: 인물 가이드 편집·표시와 공통 구도 좌표
+- `lib/result_screen.dart`: 결과, 저장, 공유
+- `lib/services.dart`, `lib/models.dart`, `lib/ads.dart`: 저장, 모델, 광고
+- `lib/l10n/*.arb`: 3개 언어 리소스
+- `android/`, `ios/`: 플랫폼 프로젝트와 권한/광고 테스트 ID
+- `assets/icons/app_icon.png`, `PRIVACY_POLICY.md`, `README.md`, `test/`
+
+## 의존성
+
+Flutter 3.50.1, Dart 3.14.0. 주요 해결 버전: `camera 0.12.2`, `image_picker 1.2.4`, `shared_preferences 2.5.6`, `path_provider 2.1.6`, `gal 3.0.1`, `share_plus 13.3.1`, `google_mobile_ads 9.2.0`, `flutter_launcher_icons 0.14.4`. 전체 버전은 `pubspec.lock` 참조.
+
+## 검증 결과
+
+- `flutter pub get`: 성공
+- `dart format lib test`: 성공
+- `flutter analyze`: 문제 0건
+- `flutter test`: 6개 통과 (구도 영역·Crop 좌표, 가이드 삭제 UI, 가이드 좌표 모델, 언어 키 일치)
+- `flutter build apk --debug`: 성공. `build/app/outputs/flutter-apk/app-debug.apk`
+- iOS 빌드: Windows 환경이라 실행하지 못함
+- 실제 Android/iPhone 테스트: 연결된 모바일 기기가 없어 실행하지 못함
+
+첫 Android 빌드에서 Kotlin 증분 캐시 종료 오류가 발생해 `android/gradle.properties`에서 `kotlin.incremental=false`로 설정했다. 이후 디버그 빌드가 성공했다.
+
+## 미구현 및 알려진 제한
+
+- 실시간 수평계, 촬영 비율 선택(1:1·16:9), 갤러리 사진 Crop 위치 조절, 가이드 색상 선택은 미구현
+- 참고 이미지의 중앙 `BoxFit.cover` Crop과 카메라 미리보기를 같은 4:3 영역에 표시한다. 촬영 결과는 Crop하지 않은 원본 파일이므로 기기 출력 비율이 4:3이 아닐 때 프레임 밖 영역이 결과에 포함될 수 있다. 기기별 미리보기/촬영 화각, 전면 카메라 좌우 반전, EXIF 방향, 회전 전후 정렬은 실기기에서 확인 및 보정이 필요하다.
+- 생산용 AdMob ID와 지역별 광고 동의 절차가 없어 릴리스 빌드의 광고를 비활성화했다.
+- 개인정보처리방침은 게시용이 아닌 초안이다.
+- 자동화 테스트는 모델과 다국어 리소스에 한정된다. 카메라, 갤러리, 광고, 저장·공유는 실기기 테스트가 필요하다.
+
+## 사용자가 출시 전에 설정할 항목
+
+1. Android application ID와 iOS bundle ID, 앱 서명 및 스토어 정보를 설정한다.
+2. 운영 AdMob 앱/배너 ID, 필요한 지역의 동의 절차, 스토어 개인정보 고지를 설정한다.
+3. 개인정보처리방침에 운영 주체, 연락처, 시행일, 관할별 고지를 채운다.
+4. Android/iPhone 실기기에서 촬영 정렬, 권한 거부/복구, 저장, 공유, 세로/가로, 전면/후면 카메라를 검증한다.

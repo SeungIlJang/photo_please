@@ -1,0 +1,11 @@
+{
+  "@@locale":"ko", "appName":"사진 찍어주세요", "headline":"원하는 구도 그대로 사진을 찍어보세요.",
+  "newReference":"새 구도 촬영", "newReferenceHint":"원하는 배경을 먼저 촬영하세요", "matchPhoto":"사진 따라 찍기", "matchPhotoHint":"선택한 사진을 카메라에 반투명하게 표시",
+  "settings":"설정", "tutorial":"사용 방법", "privacy":"개인정보처리방침", "error":"오류", "cameraError":"카메라를 열 수 없습니다", "noCamera":"사용 가능한 카메라가 없습니다", "retry":"다시 시도",
+  "captureError":"촬영에 실패했습니다", "flashUnavailable":"플래시를 사용할 수 없습니다", "imageError":"사진을 표시할 수 없습니다", "back":"뒤로", "guide":"인물 가이드", "grid":"격자", "flash":"플래시", "alignHint":"반투명 사진과 실제 배경을 맞춰주세요.",
+  "reference":"참고 사진", "compare":"비교", "shutter":"사진 촬영", "switchCamera":"카메라 전환", "setComposition":"구도 설정", "delete":"삭제", "reset":"초기화", "recenter":"제자리", "ready":"촬영 준비 완료",
+  "guide_full":"1인 전신", "guide_upper":"1인 상반신", "guide_couple":"커플", "guide_group3":"3인", "guide_group4":"4인", "result":"촬영 결과", "home":"홈", "retake":"다시 찍기", "share":"사진 공유", "save":"사진 저장", "saved":"저장 완료", "saveError":"저장 실패", "shareError":"공유 실패",
+  "language":"앱 언어", "system":"시스템", "defaultOpacity":"기본 불투명도", "level":"수평계", "done":"완료",
+  "step1":"원하는 배경을 먼저 촬영하세요.", "step2":"사진에 사람이 들어갈 위치를 설정하세요.", "step3":"다른 사람에게 스마트폰을 전달하세요.", "step4":"반투명 사진과 실제 배경을 맞춰주세요.", "step5":"촬영 버튼을 눌러 사진을 완성하세요.",
+  "privacyBody":"사진은 기기에서 처리됩니다. 앱은 사진을 자체 서버로 전송하지 않습니다. 저장을 누르면 시스템 갤러리에 복사됩니다. 공유를 누르면 시스템 공유 메뉴로 전달됩니다. 개발 버전의 광고는 Google AdMob 테스트 광고를 사용하며, 광고 SDK가 기기 정보와 네트워크 정보를 처리할 수 있습니다. 운영 광고와 동의 절차는 출시 전에 별도 구성해야 합니다."
+}

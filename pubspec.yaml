@@ -1,0 +1,39 @@
+name: photo_please
+description: Match a reference composition with a live camera overlay.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  camera: ^0.12.2
+  image_picker: ^1.2.4
+  shared_preferences: ^2.5.5
+  path_provider: ^2.1.6
+  gal: ^3.0.1
+  share_plus: ^13.3.1
+  google_mobile_ads: ^9.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  shared_preferences_platform_interface: ^2.4.2
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/app_icon.png
+    - lib/l10n/app_ko.arb
+    - lib/l10n/app_en.arb
+    - lib/l10n/app_ja.arb
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/icons/app_icon.png
+  remove_alpha_ios: true

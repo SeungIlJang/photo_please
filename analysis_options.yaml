@@ -1,0 +1,9 @@
+analyzer:
+  errors:
+    deprecated_member_use: ignore
+    curly_braces_in_flow_control_structures: ignore
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+include: package:flutter_lints/flutter.yaml
