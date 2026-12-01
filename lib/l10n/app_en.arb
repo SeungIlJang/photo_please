@@ -6,6 +6,7 @@
   "reference":"Reference", "compare":"Compare", "shutter":"Take photo", "switchCamera":"Switch camera", "setComposition":"Set Composition", "delete":"Delete", "reset":"Clear all", "recenter":"Recenter", "ready":"Ready to Shoot",
   "guide_full":"One person", "guide_upper":"Upper body", "guide_couple":"Couple", "guide_group3":"Three people", "guide_group4":"Four people", "result":"Photo Result", "home":"Home", "retake":"Retake", "share":"Share Photo", "save":"Save Photo", "saved":"Saved", "saveError":"Save failed", "shareError":"Share failed",
   "language":"App language", "system":"System", "defaultOpacity":"Default opacity", "level":"Level indicator", "done":"Done",
+  "filter_original":"Original", "filter_bright":"Bright", "filter_natural":"Natural", "filter_film":"Film", "filter_cool":"Cool", "filterStrength":"Filter strength", "holdOriginal":"Hold for original", "filterError":"Filter failed",
   "step1":"Photograph your desired background.", "step2":"Place a person guide in the photo.", "step3":"Hand the phone to someone else.", "step4":"Align the transparent photo with the live scene.", "step5":"Press the shutter to complete the photo.",
   "privacyBody":"Photos are processed on your device. This app does not send photos to its own server. Saving copies a photo to your system gallery. Sharing passes it to the system share sheet. Development builds use Google AdMob test ads; the ad SDK may process device and network information. Production ads and consent must be configured before release."
 }

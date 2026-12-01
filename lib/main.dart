@@ -11,6 +11,11 @@ void main() async {
   final settings = AppSettings();
   final storage = AppStorage();
   await storage.load(settings);
+  try {
+    await storage.cleanOldTemporary();
+  } catch (_) {
+    // Cache maintenance must not prevent the camera app from launching.
+  }
   runApp(PhotoPleaseApp(settings: settings, storage: storage));
 }
 

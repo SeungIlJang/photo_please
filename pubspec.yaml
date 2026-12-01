@@ -16,6 +16,7 @@ dependencies:
   gal: ^3.0.1
   share_plus: ^13.3.1
   google_mobile_ads: ^9.2.0
+  image: ^4.13.1
 
 dev_dependencies:
   flutter_test:

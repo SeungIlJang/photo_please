@@ -48,6 +48,24 @@ class AppStorage {
     }
   }
 
+  Future<void> cleanOldTemporary() async {
+    final dir = await getTemporaryDirectory();
+    final cutoff = DateTime.now().subtract(const Duration(days: 1));
+    await for (final entity in dir.list(followLinks: false)) {
+      if (entity is! File ||
+          !entity.uri.pathSegments.last.startsWith('photo_please_')) {
+        continue;
+      }
+      try {
+        if ((await entity.lastModified()).isBefore(cutoff)) {
+          await entity.delete();
+        }
+      } catch (_) {
+        // A file may still be in use or removed by the operating system.
+      }
+    }
+  }
+
   Future<void> savePhoto(String path) => Gal.putImage(path);
   Future<void> sharePhoto(String path) async =>
       SharePlus.instance.share(ShareParams(files: [XFile(path)]));

@@ -18,12 +18,13 @@ The Android debug APK is built with `flutter build apk --debug`. On macOS, valid
 - The editor and both camera stages use the same 4:3 composition frame (3:4 in portrait). The preview, reference image and normalized person guide share that clipped frame. The reference uses `BoxFit.cover` with a centered crop. A gallery photo with a different aspect ratio is cropped in the frame; the original file remains intact. Touch focus coordinates are transformed back through the preview crop.
 - Reference and final captures use `ResolutionPreset.high` and the same lens direction when available. Device dependent capture/preview field of view and orientation still require physical device checks.
 - Working images are copied to the app cache and removed when their workflow closes. Only the explicit Save action copies the final image to the system gallery. Share opens the system share sheet.
+- The result screen starts with **Original**. Bright, Natural, Film and Cool presets can be adjusted from 0–100%. A reduced preview and the full-resolution saved/shared output use the same color adjustment function. Filtered exports never overwrite the camera original. A shared file copy remains in cache for the receiving app and old working files are cleaned on the next app launch.
 - The camera screen has no ads. Debug builds use Google's official test banner IDs on Home and Result. Release builds have ads disabled until production IDs and a regional consent flow are configured.
 - The level indicator, selectable aspect ratios, adjustable gallery crop, guide color selector and production AdMob consent are pending. A custom launcher icon and color splash are included.
 
 ## Packages
 
-`camera ^0.12.2`, `image_picker ^1.2.4`, `shared_preferences ^2.5.5`, `path_provider ^2.1.6`, `gal ^3.0.1`, `share_plus ^13.3.1`, `google_mobile_ads ^9.2.0`, plus Flutter, `flutter_lints ^6.0.0` and `flutter_launcher_icons ^0.14.4` for development. Exact resolved versions are in `pubspec.lock`.
+`camera ^0.12.2`, `image_picker ^1.2.4`, `shared_preferences ^2.5.5`, `path_provider ^2.1.6`, `gal ^3.0.1`, `share_plus ^13.3.1`, `google_mobile_ads ^9.2.0`, `image ^4.13.1`, plus Flutter, `flutter_lints ^6.0.0` and `flutter_launcher_icons ^0.14.4` for development. Exact resolved versions are in `pubspec.lock`.
 
 ## Release configuration
 

@@ -6,6 +6,7 @@
   "reference":"参考写真", "compare":"比較", "shutter":"撮影", "switchCamera":"カメラ切替", "setComposition":"構図を設定", "delete":"削除", "reset":"すべて削除", "recenter":"元の位置", "ready":"撮影準備完了",
   "guide_full":"一人全身", "guide_upper":"一人上半身", "guide_couple":"カップル", "guide_group3":"三人", "guide_group4":"四人", "result":"撮影結果", "home":"ホーム", "retake":"撮り直す", "share":"写真を共有", "save":"写真を保存", "saved":"保存しました", "saveError":"保存に失敗しました", "shareError":"共有に失敗しました",
   "language":"アプリの言語", "system":"システム", "defaultOpacity":"初期不透明度", "level":"水準器", "done":"完了",
+  "filter_original":"オリジナル", "filter_bright":"明るく", "filter_natural":"ナチュラル", "filter_film":"フィルム", "filter_cool":"クール", "filterStrength":"フィルターの強さ", "holdOriginal":"長押しで元画像", "filterError":"フィルター処理に失敗しました",
   "step1":"希望する背景を先に撮影してください。", "step2":"人物が入る位置を設定してください。", "step3":"ほかの人にスマートフォンを渡してください。", "step4":"半透明の写真と背景を合わせてください。", "step5":"シャッターを押して完成です。",
   "privacyBody":"写真は端末内で処理され、アプリ独自のサーバーへ送信されません。保存時はシステムのギャラリーにコピーされます。共有時はシステムの共有画面に渡されます。開発版の広告は Google AdMob のテスト広告です。広告 SDK は端末情報とネットワーク情報を処理する場合があります。公開前に本番広告と同意手続きを設定してください。"
 }
