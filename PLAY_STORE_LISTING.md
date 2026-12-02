@@ -37,7 +37,7 @@
 
 세 파일은 전달된 휴대전화 캡처를 내용 변경 없이 복사한 것이다. 원본이 Telegram을 거쳐 591×1,280픽셀로 압축돼 있어 Play 최소 규격은 충족하지만, 가능하면 휴대전화 원본 해상도의 캡처와 결과 화면을 추가하는 편이 좋다. 이전 앱 이름과 테스트 광고가 보이는 홈 캡처는 제출 목록에서 제외했다.
 
-추가로 받은 `store_assets/phone_screenshots/candidates/home_old_title.png`는 테스트 광고를 제외한 홈 화면이지만 제목이 이전 이름인 `사진 찍어주세요`로 표시된다. 현재 스토어 이름 `남친 카메라`와 달라 제출용 3장에는 포함하지 않았고, 최신 앱에서 다시 캡처할 때 참고할 후보로 보관한다.
+추가로 받은 `store_assets/phone_screenshots/candidates/home_old_title.png`는 테스트 광고를 제외한 홈 화면이지만 제목이 이전 이름인 `사진 찍어주세요`로 표시된다. 투명 여백을 잘라 492×893의 24비트 RGB PNG로 변환한 파일은 `store_assets/phone_screenshots/candidates/home_old_title_play_format.png`이다. 이미지 규격은 맞지만 현재 스토어 이름 `남친 카메라`와 달라 제출용 3장에는 포함하지 않았다. 최신 앱에서 다시 캡처할 때 참고할 후보로 보관한다.
 
 ### 휴대전화 스크린샷 촬영 순서
 
