@@ -4,7 +4,7 @@
   "settings":"設定", "tutorial":"使い方", "privacy":"プライバシーポリシー", "error":"エラー", "cameraError":"カメラを開けません", "noCamera":"カメラがありません", "retry":"再試行",
   "captureError":"撮影に失敗しました", "flashUnavailable":"フラッシュは使えません", "imageError":"写真を表示できません", "back":"戻る", "guide":"人物ガイド", "grid":"グリッド", "flash":"フラッシュ", "alignHint":"半透明の写真と実際の背景を合わせてください。",
   "reference":"参考写真", "compare":"比較", "shutter":"撮影", "switchCamera":"カメラ切替", "setComposition":"構図を設定", "delete":"削除", "reset":"すべて削除", "recenter":"元の位置", "ready":"撮影準備完了",
-  "guide_full":"一人全身", "guide_upper":"一人上半身", "guide_couple":"カップル", "guide_group3":"三人", "guide_group4":"四人", "result":"撮影結果", "home":"ホーム", "retake":"撮り直す", "share":"写真を共有", "save":"写真を保存", "saved":"保存しました", "saveError":"保存に失敗しました", "shareError":"共有に失敗しました",
+  "personPositions":"人物の位置", "addPerson":"位置を追加", "guideHint":"人数を選ぶか位置を追加してください。それぞれ個別に動かせます。", "dragHint":"マーカーをドラッグして、一人ずつ位置を合わせてください。", "people1":"1人", "people2":"2人", "people3":"3人", "people4":"4人", "fullBody":"全身", "upperBody":"上半身", "guideSize":"サイズ", "result":"撮影結果", "home":"ホーム", "retake":"撮り直す", "share":"写真を共有", "save":"写真を保存", "saved":"保存しました", "saveError":"保存に失敗しました", "shareError":"共有に失敗しました",
   "language":"アプリの言語", "system":"システム", "defaultOpacity":"初期不透明度", "level":"水準器", "done":"完了",
   "filter_original":"オリジナル", "filter_bright":"明るく", "filter_natural":"ナチュラル", "filter_film":"フィルム", "filter_cool":"クール", "filterStrength":"フィルターの強さ", "holdOriginal":"長押しで元画像", "filterError":"フィルター処理に失敗しました",
   "step1":"希望する背景を先に撮影してください。", "step2":"人物が入る位置を設定してください。", "step3":"ほかの人にスマートフォンを渡してください。", "step4":"半透明の写真と背景を合わせてください。", "step5":"シャッターを押して完成です。",

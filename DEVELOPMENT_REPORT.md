@@ -8,8 +8,9 @@
 - 실제 카메라 미리보기와 원본 파일 촬영, 전후면 전환, 플래시, 터치 초점, 핀치 줌, 앱 생명주기 재초기화
 - 참고 사진 촬영 또는 시스템 갤러리 선택, 캐시 임시 보관 및 작업 종료 시 정리
 - `사진 따라 찍기`는 갤러리 선택 직후 반투명 오버레이 카메라로 바로 이동; `새 구도 촬영`은 인물 가이드 편집 유지
-- 인물 가이드 5종 추가, 선택, 이동, 확대·축소, 회전, 초기화, 삭제; 표시 영역 기준 정규화 좌표
+- 사람 위치 1~4명 빠른 배치와 추가, 각 표시의 선택·이동·확대·회전·초기화·삭제; 표시 영역 기준 정규화 좌표
 - 추가한 가이드마다 삭제(×) 버튼 제공. `초기화`는 전체 가이드 삭제, `제자리`는 선택 가이드 위치·크기·회전 복원
+- 구도 설정을 사람 위치 표시 방식으로 개편: 1~4명 빠른 배치, 독립적인 이동·크기 조절, 전신/상반신 전환, 번호 표시 및 선택한 위치 삭제. 투박한 복제 인물 윤곽선 제거
 - 참고 사진 오버레이의 0~100% 불투명도 조절, 숨기기, 누르고 비교, 가이드/격자 표시
 - 편집·카메라 공통 4:3 구도 영역, 중앙 Crop 좌표와 터치 초점 보정, 카메라 초기화·해제 작업 직렬화
 - 원본 촬영 파일의 갤러리 저장, 시스템 공유, 확대, 참고 사진과 나란히 비교, 다시 찍기
@@ -21,7 +22,7 @@
 
 - `lib/main.dart`: 앱, 홈, 설정, 사용 방법, 개인정보 화면
 - `lib/camera_screen.dart`: 카메라 생명주기와 촬영 화면
-- `lib/guide_editor.dart`, `lib/guide_painter.dart`, `lib/composition_geometry.dart`: 인물 가이드 편집·표시와 공통 구도 좌표
+- `lib/guide_editor.dart`, `lib/guide_painter.dart`, `lib/composition_geometry.dart`: 독립적인 사람 위치 편집·표시와 공통 구도 좌표
 - `lib/result_screen.dart`: 결과, 저장, 공유
 - `lib/photo_filters.dart`: 필터 보정, 축소 미리보기, 원본 해상도 내보내기
 - `lib/services.dart`, `lib/models.dart`, `lib/ads.dart`: 저장, 모델, 광고
@@ -38,7 +39,7 @@ Flutter 3.50.1, Dart 3.14.0. 주요 해결 버전: `camera 0.12.2`, `image_picke
 - `flutter pub get`: 성공
 - `dart format lib test`: 성공
 - `flutter analyze`: 문제 0건
-- `flutter test`: 10개 통과 (구도 영역·Crop 좌표, 가이드 삭제 UI, 가이드 좌표 모델, 언어 키 일치, 필터 색상·원본 보존·해상도)
+- `flutter test`: 12개 통과 (구도 영역·Crop 좌표, 사람 위치 선택·다시 그리기, 가이드 삭제 UI, 가이드 좌표 모델, 언어 키 일치, 필터 색상·원본 보존·해상도)
 - `flutter build apk --debug`: 성공. `build/app/outputs/flutter-apk/app-debug.apk`
 - iOS 빌드: Windows 환경이라 실행하지 못함
 - 실제 Android/iPhone 테스트: 연결된 모바일 기기가 없어 실행하지 못함

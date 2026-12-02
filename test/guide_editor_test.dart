@@ -9,37 +9,40 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('a guide can be deleted and reset clears all guides', (
-    tester,
-  ) async {
-    SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.empty();
-    final strings = await AppStrings.load('ko');
-    await tester.pumpWidget(
-      MaterialApp(
-        home: GuideEditorScreen(
-          reference: const ReferencePhoto('missing-image.jpg', 1200, 1600),
-          strings: strings,
-          settings: AppSettings(),
-          storage: AppStorage(),
+  testWidgets(
+    'quick layout creates independent positions that can be deleted',
+    (tester) async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      final strings = await AppStrings.load('ko');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: GuideEditorScreen(
+            reference: const ReferencePhoto('missing-image.jpg', 1200, 1600),
+            strings: strings,
+            settings: AppSettings(),
+            storage: AppStorage(),
+          ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('1인 전신'));
-    await tester.pump();
-    expect(find.byType(InputChip), findsOneWidget);
-    expect(find.text('제자리'), findsOneWidget);
+      await tester.tap(find.text('2명'));
+      await tester.pump();
+      expect(find.byType(InputChip), findsNWidgets(2));
+      expect(find.text('제자리'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('삭제'));
-    await tester.pump();
-    expect(find.byType(InputChip), findsNothing);
+      await tester.tap(find.byTooltip('삭제').first);
+      await tester.pump();
+      expect(find.byType(InputChip), findsOneWidget);
 
-    await tester.tap(find.text('커플'));
-    await tester.pump();
-    expect(find.byType(InputChip), findsOneWidget);
-    await tester.tap(find.text('초기화'));
-    await tester.pump();
-    expect(find.byType(InputChip), findsNothing);
-  });
+      await tester.ensureVisible(find.text('초기화'));
+      await tester.tap(find.text('초기화'));
+      await tester.pump();
+      expect(find.byType(InputChip), findsNothing);
+      expect(find.text('4명'), findsOneWidget);
+      await tester.tap(find.text('4명'));
+      await tester.pump();
+      expect(find.byType(InputChip), findsNWidgets(4));
+    },
+  );
 }

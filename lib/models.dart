@@ -1,7 +1,7 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
-enum GuideType { full, upper, couple, group3, group4 }
+enum GuideType { full, upper }
 
 class PersonGuide {
   const PersonGuide({
@@ -17,13 +17,14 @@ class PersonGuide {
   final double x, y, scale, rotation;
 
   PersonGuide copyWith({
+    GuideType? type,
     double? x,
     double? y,
     double? scale,
     double? rotation,
   }) => PersonGuide(
     id: id,
-    type: type,
+    type: type ?? this.type,
     x: x ?? this.x,
     y: y ?? this.y,
     scale: scale ?? this.scale,

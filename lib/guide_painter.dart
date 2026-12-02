@@ -1,9 +1,13 @@
 import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
 import 'models.dart';
 
 class GridPainter extends CustomPainter {
   const GridPainter();
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
@@ -28,61 +32,144 @@ class GridPainter extends CustomPainter {
 }
 
 class PersonGuidePainter extends CustomPainter {
-  PersonGuidePainter(this.guides, this.color);
+  PersonGuidePainter(List<PersonGuide> guides, this.color, {this.selectedId})
+    : guides = List<PersonGuide>.unmodifiable(guides);
+
   final List<PersonGuide> guides;
   final Color color;
+  final String? selectedId;
+
+  static String? guideAtPoint(
+    List<PersonGuide> guides,
+    Offset point,
+    Size viewport,
+  ) {
+    final unit = math.min(viewport.width, viewport.height) / 400;
+    for (final guide in guides.reversed) {
+      final factor = unit * guide.scale;
+      final offset =
+          point - Offset(guide.x * viewport.width, guide.y * viewport.height);
+      final cosA = math.cos(-guide.rotation);
+      final sinA = math.sin(-guide.rotation);
+      final x = (offset.dx * cosA - offset.dy * sinA) / factor;
+      final y = (offset.dx * sinA + offset.dy * cosA) / factor;
+      final halfHeight = guide.type == GuideType.upper ? 60.0 : 92.0;
+      final padding = 16 / factor;
+      if (x.abs() <= 42 + padding && y.abs() <= halfHeight + padding) {
+        return guide.id;
+      }
+    }
+    return null;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final unit = math.min(size.width, size.height);
-    final outline = Paint()
-      ..color = Colors.black.withValues(alpha: .65)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 6;
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    for (final guide in guides) {
+    for (var index = 0; index < guides.length; index++) {
+      final guide = guides[index];
+      final activeColor = guide.id == selectedId
+          ? const Color(0xffffb703)
+          : color;
+      final halfHeight = guide.type == GuideType.upper ? 60.0 : 92.0;
+      final top = -halfHeight;
+      final bottom = halfHeight;
+
       canvas.save();
       canvas.translate(guide.x * size.width, guide.y * size.height);
       canvas.rotate(guide.rotation);
       canvas.scale(guide.scale * unit / 400);
-      final count = switch (guide.type) {
-        GuideType.couple => 2,
-        GuideType.group3 => 3,
-        GuideType.group4 => 4,
-        _ => 1,
-      };
-      final upper = guide.type == GuideType.upper;
-      for (var i = 0; i < count; i++) {
-        final dx = (i - (count - 1) / 2) * (count > 2 ? 78 : 100);
-        final path = Path();
-        path.addOval(
-          Rect.fromCircle(center: Offset(dx, upper ? -37 : -72), radius: 19),
+
+      final area = Path()
+        ..addRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTRB(-42, top, 42, bottom),
+            const Radius.circular(20),
+          ),
         );
-        path.moveTo(dx - 21, upper ? -14 : -48);
-        path.quadraticBezierTo(dx - 35, 7, dx - 29, upper ? 50 : 47);
-        path.moveTo(dx + 21, upper ? -14 : -48);
-        path.quadraticBezierTo(dx + 35, 7, dx + 29, upper ? 50 : 47);
-        path.moveTo(dx - 21, upper ? -14 : -48);
-        path.lineTo(dx + 21, upper ? -14 : -48);
-        path.moveTo(dx - 21, upper ? 48 : 35);
-        path.lineTo(dx + 21, upper ? 48 : 35);
-        if (!upper) {
-          path.moveTo(dx - 18, 36);
-          path.lineTo(dx - 16, 92);
-          path.moveTo(dx + 18, 36);
-          path.lineTo(dx + 16, 92);
-        }
-        canvas.drawPath(path, outline);
-        canvas.drawPath(path, paint);
-      }
+      canvas.drawPath(
+        area,
+        Paint()..color = activeColor.withValues(alpha: .10),
+      );
+      _drawDashed(
+        canvas,
+        area,
+        Paint()
+          ..color = Colors.black.withValues(alpha: .8)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 5,
+      );
+      _drawDashed(
+        canvas,
+        area,
+        Paint()
+          ..color = activeColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5,
+      );
+
+      final head = Offset(0, top + 30);
+      canvas.drawCircle(
+        head,
+        11,
+        Paint()..color = Colors.black.withValues(alpha: .8),
+      );
+      canvas.drawCircle(head, 8, Paint()..color = activeColor);
+      canvas.drawLine(
+        Offset(-16, bottom - 16),
+        Offset(16, bottom - 16),
+        Paint()
+          ..color = Colors.black.withValues(alpha: .8)
+          ..strokeWidth = 6,
+      );
+      canvas.drawLine(
+        Offset(-16, bottom - 16),
+        Offset(16, bottom - 16),
+        Paint()
+          ..color = activeColor
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 3,
+      );
+
+      final badgeCenter = Offset(42, top + 4);
+      canvas.drawCircle(
+        badgeCenter,
+        17,
+        Paint()..color = Colors.black.withValues(alpha: .85),
+      );
+      canvas.drawCircle(badgeCenter, 14, Paint()..color = activeColor);
+      final label = TextPainter(
+        text: TextSpan(
+          text: '${index + 1}',
+          style: const TextStyle(
+            color: Colors.black,
+            fontSize: 17,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      label.paint(
+        canvas,
+        badgeCenter - Offset(label.width / 2, label.height / 2),
+      );
       canvas.restore();
+    }
+  }
+
+  void _drawDashed(Canvas canvas, Path path, Paint paint) {
+    for (final metric in path.computeMetrics()) {
+      for (double distance = 0; distance < metric.length; distance += 12) {
+        canvas.drawPath(
+          metric.extractPath(distance, math.min(distance + 7, metric.length)),
+          paint,
+        );
+      }
     }
   }
 
   @override
   bool shouldRepaint(covariant PersonGuidePainter old) =>
-      old.guides != guides || old.color != color;
+      !listEquals(old.guides, guides) ||
+      old.color != color ||
+      old.selectedId != selectedId;
 }
