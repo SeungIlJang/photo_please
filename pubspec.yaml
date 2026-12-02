@@ -33,6 +33,7 @@ flutter:
     - lib/l10n/app_en.arb
     - lib/l10n/app_ja.arb
     - shorebird.yaml
+    - PRIVACY_POLICY.md
 
 flutter_launcher_icons:
   android: true

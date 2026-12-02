@@ -1,9 +1,36 @@
-# Privacy Policy draft / 개인정보처리방침 초안
+# 남친 카메라 개인정보처리방침
 
-Photo Please does not require an account and does not upload photos to an app server. Reference photos and captures are processed locally in the app cache. A final photo is copied to the system gallery only when the user taps Save. Tapping Share passes the photo to the operating system share sheet and the destination chosen by the user. The app requests camera access, and the system photo picker is used to choose an existing image. It does not request microphone, location, contacts or call history access.
+시행일: 2026년 12월 2일
 
-Debug builds may display Google AdMob test ads on the home and result screens. The advertising SDK may process device identifiers, IP address and other data according to Google's policies. Ads are disabled in release builds until production IDs, applicable regional consent, and store disclosures are configured. No ads appear in the camera or guide editor.
+남친 카메라(`com.photoplease.app`, 이하 “앱”)는 참고 사진을 화면에 겹쳐 보며 촬영할 수 있도록 돕는 카메라 앱입니다. 이 방침은 앱에서 사진과 기기 정보를 어떻게 처리하는지 설명합니다. 앱은 회원가입이나 로그인을 요구하지 않습니다.
 
-Temporary image files are stored in the app cache and generally removed when the photo workflow closes. Filtered photos are processed on-device; the original capture is retained separately. Copies handed to the system share sheet remain in cache for the receiving app and working files older than one day are cleaned on the next app launch. If the process is interrupted, some files may remain until that cleanup, the operating system clears the cache, or the app is uninstalled. Photos explicitly saved to the gallery remain there until the user deletes them. The app does not add location data to photos; camera hardware may include metadata in the original capture.
+## 1. 처리하는 정보와 목적
 
-Before publication, the operator must add a legal entity/contact, effective date, jurisdiction-specific disclosures, AdMob policy links, retention details, and a user contact channel. This is a draft, not a published policy.
+- **카메라와 사진:** 촬영과 구도 맞추기를 위해 카메라 영상과 촬영 사진을 기기에서 처리합니다. 사용자가 선택한 갤러리 사진은 참고 이미지로 사용합니다. 사진 원본과 필터 처리를 위해 사진을 앱의 서버에 업로드하지 않습니다. 참고 이미지와 인물 가이드는 최종 촬영 파일에 합성하지 않습니다.
+- **앱 설정:** 언어, 사진 오버레이 불투명도, 격자 표시, 사용 방법 완료 여부 등의 설정을 기기에 저장합니다.
+- **업데이트 확인:** Shorebird 코드 푸시가 포함된 배포본은 앱 실행 시 업데이트를 확인합니다. 이 과정에서 Shorebird로 앱 ID, 앱 버전, 플랫폼·CPU 종류, 현재 패치 번호, 무작위로 생성된 설치 ID 및 패치 적용·오류 정보가 전송될 수 있습니다. 업데이트 파일도 Shorebird에서 다운로드합니다. 사진 내용이나 앱 설정은 패치 확인에 포함하지 않습니다. 네트워크 접속 과정에서 IP 주소가 처리될 수 있습니다.
+- **개발용 광고:** 디버그 빌드에서는 Google AdMob 테스트 광고가 홈과 결과 화면에 표시될 수 있습니다. 이때 Google 광고 SDK가 IP 주소, 앱 상호작용, 진단 정보, 광고·기기 식별자 등을 처리할 수 있습니다. 현재 릴리스 빌드는 앱 코드에서 광고 요청을 하지 않습니다. 운영 광고를 도입하면 관련 동의 절차와 이 방침을 먼저 갱신합니다.
+
+앱은 마이크, 위치, 연락처, 통화 기록에 대한 접근 권한을 요청하지 않습니다. 사용자가 직접 선택한 사진의 기존 메타데이터나 카메라가 기록한 메타데이터는 원본 파일에 남을 수 있습니다.
+
+## 2. 저장, 공유 및 보유 기간
+
+참고 사진과 작업 중인 촬영·필터 파일은 앱의 임시 저장 공간에 보관합니다. 작업이 정상 종료되면 해당 작업 파일을 삭제하며, 남은 `photo_please_` 임시 파일은 다음 앱 실행 때 1일이 지난 파일부터 정리합니다. 운영체제가 캐시를 지우거나 앱이 삭제될 때도 앱의 임시 파일이 제거될 수 있습니다.
+
+사용자가 **사진 저장**을 누르면 결과 파일을 기기의 사진 보관함에 복사합니다. 보관함에 저장된 사진은 사용자가 직접 삭제할 때까지 남습니다. **사진 공유**를 누르면 운영체제의 공유 메뉴와 사용자가 선택한 대상 앱에 파일을 전달합니다. 공유를 위한 임시 사본은 수신 앱이 접근할 수 있도록 앱 캐시에 잠시 남을 수 있으며, 1일이 지난 작업 파일은 다음 앱 실행 때 정리됩니다. 공유 대상이 받은 파일의 처리에는 해당 서비스의 방침이 적용됩니다.
+
+앱 설정은 앱 데이터에 남아 있으며, 앱 데이터 삭제 또는 앱 제거로 지울 수 있습니다. Shorebird의 업데이트 관련 정보 보유 기간과 삭제 기준은 [Shorebird 개인정보처리방침](https://shorebird.dev/privacy/)을 따릅니다. 개발용 테스트 광고의 정보 처리에는 [Google 개인정보처리방침](https://policies.google.com/privacy)이 적용됩니다.
+
+## 3. 제3자 제공과 보안
+
+앱 운영자는 사진을 자체 서버로 수집하거나 판매하지 않습니다. 사용자가 공유 기능으로 선택한 대상에게만 사진 파일이 전달됩니다. Shorebird는 업데이트 제공을 위해 위에 설명한 업데이트 정보를 처리할 수 있고, 개발용 광고가 표시되는 경우 Google은 광고 관련 정보를 처리할 수 있습니다. 업데이트 통신에는 HTTPS를 사용합니다. 기기에 저장된 파일과 설정에는 운영체제의 앱 저장 공간 보호가 적용됩니다.
+
+## 4. 이용자의 선택과 문의
+
+카메라 권한은 기기 설정에서 철회할 수 있습니다. 사진 보관함의 저장 사진은 기기의 사진 앱에서 삭제할 수 있습니다. 앱의 임시 파일과 설정은 앱 데이터 삭제 또는 앱 제거로 지울 수 있습니다. 앱에 별도의 회원 계정이나 계정 삭제 절차는 없습니다.
+
+개인정보 관련 문의는 [남친 카메라 GitHub 문의 게시판](https://github.com/SeungIlJang/photo_please/issues/new)으로 보내 주세요. 게시글은 공개될 수 있으므로 사진이나 민감한 개인정보를 첨부하지 마세요. 앱 개발 저장소의 관리 계정은 `SeungIlJang`입니다.
+
+## 5. 방침 변경
+
+앱의 데이터 처리 방식이 바뀌면 이 문서를 갱신하고 시행일을 변경합니다. 특히 운영 광고나 새로운 외부 서비스가 추가되면 관련 내용을 반영합니다.

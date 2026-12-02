@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:image_picker/image_picker.dart';
 import 'models.dart';
 import 'services.dart';
@@ -464,9 +465,33 @@ class PrivacyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(strings.t('privacy'))),
-    body: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Text(strings.t('privacyBody')),
+    body: FutureBuilder<String>(
+      future: rootBundle.loadString('PRIVACY_POLICY.md'),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(strings.t('privacyBody')),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final policy = snapshot.data!
+            .replaceAll(RegExp(r'^#{1,3} ', multiLine: true), '')
+            .replaceAllMapped(
+              RegExp(r'\[([^\]]+)\]\(([^)]+)\)'),
+              (match) => '${match[1]}: ${match[2]}',
+            )
+            .replaceAll('**', '')
+            .replaceAll('`', '');
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: SelectableText(policy),
+          ),
+        );
+      },
     ),
   );
 }
