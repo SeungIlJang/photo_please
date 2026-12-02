@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:image_picker/image_picker.dart';
@@ -6,18 +7,38 @@ import 'services.dart';
 import 'camera_screen.dart';
 import 'guide_editor.dart';
 import 'ads.dart';
+import 'debug_error_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (kDebugMode) {
+    FlutterError.onError = (details) {
+      FlutterError.presentError(details);
+      debugFailure.show(details.exception, details.stack ?? StackTrace.current);
+    };
+    PlatformDispatcher.instance.onError = (error, stack) {
+      debugFailure.show(error, stack);
+      return true;
+    };
+  }
   final settings = AppSettings();
   final storage = AppStorage();
-  await storage.load(settings);
+  try {
+    await storage.load(settings);
+  } catch (error, stack) {
+    if (!kDebugMode) rethrow;
+    debugFailure.show(error, stack, startup: true);
+  }
   try {
     await storage.cleanOldTemporary();
-  } catch (_) {
-    // Cache maintenance must not prevent the camera app from launching.
+  } catch (error, stack) {
+    if (kDebugMode) debugFailure.show(error, stack);
   }
-  runApp(PhotoPleaseApp(settings: settings, storage: storage));
+  runApp(
+    DebugErrorScreen(
+      child: PhotoPleaseApp(settings: settings, storage: storage),
+    ),
+  );
 }
 
 class PhotoPleaseApp extends StatefulWidget {
