@@ -17,6 +17,7 @@
 - 결과 화면에서 원본·화사하게·내추럴·필름·청량 필터, 0–100% 강도 조절, 원본 길게 보기. 보정 파일은 기기에서만 생성하고 원본 촬영 파일을 덮어쓰지 않음
 - 한국어·영어·일본어 ARB 리소스, 로컬 설정 저장
 - 홈/결과 화면의 AdMob 테스트 배너, 앱 아이콘, 오렌지 스플래시
+- Shorebird 코드 푸시 앱 ID와 자동 업데이트 설정, Android 인터넷 권한, 출시 서명 설정 추가. 최초 Shorebird 릴리스는 미생성 상태이며, 배포 후 Dart 코드 패치 가능 (`OTA.md`)
 
 ## 주요 파일
 
@@ -29,6 +30,7 @@
 - `lib/l10n/*.arb`: 3개 언어 리소스
 - `android/`, `ios/`: 플랫폼 프로젝트와 권한/광고 테스트 ID
 - `assets/icons/app_icon.png`, `PRIVACY_POLICY.md`, `README.md`, `test/`
+- `shorebird.yaml`, `OTA.md`, `android/key.properties.example`: OTA 앱 설정과 최초 배포·패치 절차
 
 ## 의존성
 
@@ -41,6 +43,7 @@ Flutter 3.50.1, Dart 3.14.0. 주요 해결 버전: `camera 0.12.2`, `image_picke
 - `flutter analyze`: 문제 0건
 - `flutter test`: 12개 통과 (구도 영역·Crop 좌표, 사람 위치 선택·다시 그리기, 가이드 삭제 UI, 가이드 좌표 모델, 언어 키 일치, 필터 색상·원본 보존·해상도)
 - `flutter build apk --debug`: 성공. `build/app/outputs/flutter-apk/app-debug.apk`
+- `shorebird doctor`: 문제 0건. 최초 서명된 Shorebird AAB와 실기기 패치 검증은 Play 패키지 ID·업로드 키 확정 후 진행
 - iOS 빌드: Windows 환경이라 실행하지 못함
 - 실제 Android/iPhone 테스트: 연결된 모바일 기기가 없어 실행하지 못함
 

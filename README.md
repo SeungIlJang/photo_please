@@ -12,6 +12,8 @@ Flutter 3.50.1 / Dart 3.14 MVP. A reference photo is shown over the live camera.
 
 The Android debug APK is built with `flutter build apk --debug`. On macOS, validate iOS with `flutter build ios --debug --no-codesign`.
 
+For Android over-the-air Dart code updates, see [OTA.md](OTA.md). The initial installation must be built with Shorebird; the ordinary debug APK cannot receive patches.
+
 ## Design choices
 
 - In the guide editor, choose a quick 1–4 person layout or tap **Add position**. Drag each marker to move it and pinch with two fingers to resize it. Selecting one reveals full-body/upper-body controls and a Delete button. The numbered chips also have an ×. **Recenter** restores that marker's starting position, size and rotation, and **Reset** clears all markers. The **Ready to shoot** button stays visible below the scrollable settings.
