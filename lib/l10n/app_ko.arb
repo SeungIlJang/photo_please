@@ -4,7 +4,7 @@
   "settings":"설정", "tutorial":"사용 방법", "privacy":"개인정보처리방침", "error":"오류", "cameraError":"카메라를 열 수 없습니다", "noCamera":"사용 가능한 카메라가 없습니다", "retry":"다시 시도",
   "captureError":"촬영에 실패했습니다", "flashUnavailable":"플래시를 사용할 수 없습니다", "imageError":"사진을 표시할 수 없습니다", "back":"뒤로", "guide":"인물 가이드", "grid":"격자", "flash":"플래시", "alignHint":"반투명 사진과 실제 배경을 맞춰주세요.",
   "reference":"참고 사진", "compare":"비교", "shutter":"사진 촬영", "switchCamera":"카메라 전환", "setComposition":"구도 설정", "delete":"삭제", "reset":"초기화", "recenter":"제자리", "ready":"촬영 준비 완료",
-  "personPositions":"사람 위치", "addPerson":"위치 추가", "guideHint":"인원을 고르거나 위치를 추가하세요. 각 위치는 따로 움직일 수 있어요.", "dragHint":"표시를 끌어서 한 사람씩 위치를 맞추세요.", "people1":"1명", "people2":"2명", "people3":"3명", "people4":"4명", "fullBody":"전신", "upperBody":"상반신", "guideSize":"크기", "result":"촬영 결과", "home":"홈", "retake":"다시 찍기", "share":"사진 공유", "save":"사진 저장", "saved":"저장 완료", "saveError":"저장 실패", "shareError":"공유 실패",
+  "personPositions":"사람 위치", "addPerson":"위치 추가", "guideHint":"인원을 고르거나 위치를 추가하세요. 각 위치는 따로 움직일 수 있어요.", "dragHint":"표시를 끌어 위치를 맞추고 두 손가락으로 크기를 조절하세요.", "people1":"1명", "people2":"2명", "people3":"3명", "people4":"4명", "fullBody":"전신", "upperBody":"상반신", "result":"촬영 결과", "home":"홈", "retake":"다시 찍기", "share":"사진 공유", "save":"사진 저장", "saved":"저장 완료", "saveError":"저장 실패", "shareError":"공유 실패",
   "language":"앱 언어", "system":"시스템", "defaultOpacity":"기본 불투명도", "level":"수평계", "done":"완료",
   "filter_original":"원본", "filter_bright":"화사하게", "filter_natural":"내추럴", "filter_film":"필름", "filter_cool":"청량", "filterStrength":"필터 강도", "holdOriginal":"원본 보기", "filterError":"필터 처리 실패",
   "step1":"원하는 배경을 먼저 촬영하세요.", "step2":"사진에 사람이 들어갈 위치를 설정하세요.", "step3":"다른 사람에게 스마트폰을 전달하세요.", "step4":"반투명 사진과 실제 배경을 맞춰주세요.", "step5":"촬영 버튼을 눌러 사진을 완성하세요.",

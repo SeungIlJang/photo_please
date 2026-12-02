@@ -413,7 +413,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
         ),
-        const ListTile(title: Text('0.2.0')),
+        const ListTile(title: Text('0.2.1')),
       ],
     ),
   );

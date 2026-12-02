@@ -43,6 +43,15 @@ void main() {
       await tester.tap(find.text('4명'));
       await tester.pump();
       expect(find.byType(InputChip), findsNWidgets(4));
+      expect(find.byType(Slider), findsNothing);
+      final ready = find.text('촬영 준비 완료');
+      expect(ready, findsOneWidget);
+      expect(
+        tester.getRect(ready).bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.byType(GuideEditorScreen)).bottom,
+        ),
+      );
     },
   );
 }

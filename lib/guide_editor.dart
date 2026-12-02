@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -112,11 +113,6 @@ class _GuideEditorScreenState extends State<GuideEditorScreen> {
     if (index >= 0) guides[index] = guides[index].copyWith(type: type);
   });
 
-  void _changeScale(double scale) => setState(() {
-    final index = selectedIndex;
-    if (index >= 0) guides[index] = guides[index].copyWith(scale: scale);
-  });
-
   @override
   Widget build(BuildContext context) {
     final selected = selectedIndex >= 0 ? guides[selectedIndex] : null;
@@ -139,11 +135,14 @@ class _GuideEditorScreenState extends State<GuideEditorScreen> {
                       return GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onScaleStart: (details) {
-                          final id = PersonGuidePainter.guideAtPoint(
+                          final hit = PersonGuidePainter.guideAtPoint(
                             guides,
                             details.localFocalPoint,
                             viewport,
                           );
+                          final id =
+                              hit ??
+                              (details.pointerCount > 1 ? selectedId : null);
                           setState(() => selectedId = id);
                           final index = selectedIndex;
                           if (index < 0) return;
@@ -201,130 +200,138 @@ class _GuideEditorScreenState extends State<GuideEditorScreen> {
             ),
             Material(
               color: Theme.of(context).colorScheme.surface,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 280),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: math.min(
+                        210,
+                        MediaQuery.sizeOf(context).height * .25,
+                      ),
+                    ),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            child: Text(
-                              t('personPositions'),
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  t('personPositions'),
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.titleMedium,
+                                ),
+                              ),
+                              if (guides.isNotEmpty)
+                                TextButton(
+                                  onPressed: _clear,
+                                  child: Text(t('reset')),
+                                ),
+                              TextButton.icon(
+                                onPressed: _addPerson,
+                                icon: const Icon(Icons.add),
+                                label: Text(t('addPerson')),
+                              ),
+                            ],
                           ),
-                          if (guides.isNotEmpty)
-                            TextButton(
-                              onPressed: _clear,
-                              child: Text(t('reset')),
+                          if (guides.isEmpty) ...[
+                            Text(
+                              t('guideHint'),
+                              style: Theme.of(context).textTheme.bodySmall,
                             ),
-                          TextButton.icon(
-                            onPressed: _addPerson,
-                            icon: const Icon(Icons.add),
-                            label: Text(t('addPerson')),
-                          ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              children: [
+                                for (var count = 1; count <= 4; count++)
+                                  ActionChip(
+                                    label: Text(t('people$count')),
+                                    onPressed: () => _quickLayout(count),
+                                  ),
+                              ],
+                            ),
+                          ] else ...[
+                            SizedBox(
+                              height: 48,
+                              child: ListView(
+                                scrollDirection: Axis.horizontal,
+                                children: [
+                                  for (
+                                    var index = 0;
+                                    index < guides.length;
+                                    index++
+                                  )
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 6),
+                                      child: InputChip(
+                                        label: Text('${index + 1}'),
+                                        selected:
+                                            selectedId == guides[index].id,
+                                        onPressed: () => setState(
+                                          () => selectedId = guides[index].id,
+                                        ),
+                                        onDeleted: () =>
+                                            _remove(guides[index].id),
+                                        deleteButtonTooltipMessage: t('delete'),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              t('dragHint'),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            if (selected != null) ...[
+                              Row(
+                                children: [
+                                  ChoiceChip(
+                                    label: Text(t('fullBody')),
+                                    selected: selected.type == GuideType.full,
+                                    onSelected: (_) =>
+                                        _changeType(GuideType.full),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  ChoiceChip(
+                                    label: Text(t('upperBody')),
+                                    selected: selected.type == GuideType.upper,
+                                    onSelected: (_) =>
+                                        _changeType(GuideType.upper),
+                                  ),
+                                ],
+                              ),
+                              OverflowBar(
+                                alignment: MainAxisAlignment.end,
+                                spacing: 8,
+                                children: [
+                                  TextButton.icon(
+                                    onPressed: _recenter,
+                                    icon: const Icon(Icons.my_location),
+                                    label: Text(t('recenter')),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: () => _remove(selected.id),
+                                    icon: const Icon(Icons.delete_outline),
+                                    label: Text(t('delete')),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ],
                         ],
                       ),
-                      if (guides.isEmpty) ...[
-                        Text(
-                          t('guideHint'),
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          children: [
-                            for (var count = 1; count <= 4; count++)
-                              ActionChip(
-                                label: Text(t('people$count')),
-                                onPressed: () => _quickLayout(count),
-                              ),
-                          ],
-                        ),
-                      ] else ...[
-                        SizedBox(
-                          height: 48,
-                          child: ListView(
-                            scrollDirection: Axis.horizontal,
-                            children: [
-                              for (
-                                var index = 0;
-                                index < guides.length;
-                                index++
-                              )
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 6),
-                                  child: InputChip(
-                                    label: Text('${index + 1}'),
-                                    selected: selectedId == guides[index].id,
-                                    onPressed: () => setState(
-                                      () => selectedId = guides[index].id,
-                                    ),
-                                    onDeleted: () => _remove(guides[index].id),
-                                    deleteButtonTooltipMessage: t('delete'),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        Text(
-                          t('dragHint'),
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        if (selected != null) ...[
-                          Row(
-                            children: [
-                              ChoiceChip(
-                                label: Text(t('fullBody')),
-                                selected: selected.type == GuideType.full,
-                                onSelected: (_) => _changeType(GuideType.full),
-                              ),
-                              const SizedBox(width: 8),
-                              ChoiceChip(
-                                label: Text(t('upperBody')),
-                                selected: selected.type == GuideType.upper,
-                                onSelected: (_) => _changeType(GuideType.upper),
-                              ),
-                            ],
-                          ),
-                          Row(
-                            children: [
-                              Text(t('guideSize')),
-                              Expanded(
-                                child: Slider(
-                                  value: selected.scale.clamp(.5, 2.0),
-                                  min: .5,
-                                  max: 2,
-                                  divisions: 30,
-                                  onChanged: _changeScale,
-                                ),
-                              ),
-                            ],
-                          ),
-                          OverflowBar(
-                            alignment: MainAxisAlignment.end,
-                            spacing: 8,
-                            children: [
-                              TextButton.icon(
-                                onPressed: _recenter,
-                                icon: const Icon(Icons.my_location),
-                                label: Text(t('recenter')),
-                              ),
-                              TextButton.icon(
-                                onPressed: () => _remove(selected.id),
-                                icon: const Icon(Icons.delete_outline),
-                                label: Text(t('delete')),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
-                      const SizedBox(height: 4),
-                      FilledButton(
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: FilledButton(
                         onPressed: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -339,9 +346,9 @@ class _GuideEditorScreenState extends State<GuideEditorScreen> {
                         ),
                         child: Text(t('ready')),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ],
