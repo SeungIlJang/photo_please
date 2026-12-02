@@ -30,7 +30,7 @@ For Android over-the-air Dart code updates, see [OTA.md](OTA.md). The initial in
 
 ## Release configuration
 
-Replace `com.example.photo_please` with your Android application ID and iOS bundle ID. Replace the test AdMob application IDs in the platform manifests and test banner IDs in `lib/ads.dart` only after adding a consent flow where required. Configure app store privacy disclosures and review `PRIVACY_POLICY.md`. Create a signing key / Apple signing profile and app icon before publishing.
+The Android application ID is `com.photoplease.app`; keep it unchanged for future releases. Configure the iOS bundle ID separately. Replace the test AdMob application IDs in the platform manifests and test banner IDs in `lib/ads.dart` only after adding a consent flow where required. Configure app store privacy disclosures and review `PRIVACY_POLICY.md`. Create a signing key / Apple signing profile and app icon before publishing.
 
 ## Validation
 

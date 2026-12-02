@@ -1,4 +1,4 @@
-package com.example.photo_please
+package com.photoplease.app
 
 import io.flutter.embedding.android.FlutterActivity
 

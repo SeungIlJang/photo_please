@@ -60,7 +60,7 @@ Flutter 3.50.1, Dart 3.14.0. 주요 해결 버전: `camera 0.12.2`, `image_picke
 
 ## 사용자가 출시 전에 설정할 항목
 
-1. Android application ID와 iOS bundle ID, 앱 서명 및 스토어 정보를 설정한다.
+1. Android application ID `com.photoplease.app`과 Play Console 등록 정보를 확인하고, iOS bundle ID와 앱 서명 정보를 설정한다.
 2. 운영 AdMob 앱/배너 ID, 필요한 지역의 동의 절차, 스토어 개인정보 고지를 설정한다.
 3. 개인정보처리방침에 운영 주체, 연락처, 시행일, 관할별 고지를 채운다.
 4. Android/iPhone 실기기에서 촬영 정렬, 권한 거부/복구, 저장, 공유, 세로/가로, 전면/후면 카메라를 검증한다.
