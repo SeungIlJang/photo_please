@@ -36,7 +36,22 @@ class DebugErrorScreen extends StatelessWidget {
     return ValueListenableBuilder<DebugFailure?>(
       valueListenable: debugFailure,
       builder: (context, failure, _) {
-        if (failure == null) return child;
+        // The app stays mounted underneath so closing returns to the same
+        // screen instead of restarting at home.
+        return Directionality(
+          textDirection: TextDirection.ltr,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [child, if (failure != null) _report(failure)],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _report(DebugFailure failure) {
+    return Builder(
+      builder: (context) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           home: Scaffold(

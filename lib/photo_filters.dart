@@ -117,14 +117,20 @@ Uint8List renderFilterBytes(
 
 class PhotoFilterProcessor {
   /// Rewrites the capture at [path] so it contains only the composition
-  /// frame. Files that already match the frame are left untouched.
-  static Future<void> cropToComposition(String path) => Isolate.run(() async {
-    final file = File(path);
-    final image = _decodeOrThrow(await file.readAsBytes());
-    final cropped = cropToCompositionFrame(image);
-    if (identical(cropped, image)) return;
-    await file.writeAsBytes(img.encodeJpg(cropped, quality: 95), flush: true);
-  });
+  /// frame, optionally flipped left-to-right. Files that need neither change
+  /// are left untouched.
+  static Future<void> cropToComposition(String path, {bool mirror = false}) =>
+      Isolate.run(() async {
+        final file = File(path);
+        final image = _decodeOrThrow(await file.readAsBytes());
+        var result = cropToCompositionFrame(image);
+        if (!mirror && identical(result, image)) return;
+        if (mirror) result = img.flipHorizontal(result);
+        await file.writeAsBytes(
+          img.encodeJpg(result, quality: 95),
+          flush: true,
+        );
+      });
 
   static Future<Uint8List> preparePreview(String path) => Isolate.run(() async {
     final source = await File(path).readAsBytes();

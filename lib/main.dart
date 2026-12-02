@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart'
+    show DeviceOrientation, SystemChrome, rootBundle;
 import 'package:image_picker/image_picker.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'models.dart';
 import 'services.dart';
 import 'camera_screen.dart';
@@ -17,10 +19,13 @@ void main() async {
       debugFailure.show(details.exception, details.stack ?? StackTrace.current);
     };
     PlatformDispatcher.instance.onError = (error, stack) {
+      debugPrint('$error\n$stack');
       debugFailure.show(error, stack);
       return true;
     };
   }
+  // Guides are placed in a portrait frame; rotating would misalign them.
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final settings = AppSettings();
   final storage = AppStorage();
   try {
@@ -40,6 +45,10 @@ void main() async {
     ),
   );
 }
+
+String resolveLanguage(String setting) => setting == 'system'
+    ? WidgetsBinding.instance.platformDispatcher.locale.languageCode
+    : setting;
 
 class PhotoPleaseApp extends StatefulWidget {
   const PhotoPleaseApp({
@@ -63,10 +72,9 @@ class _PhotoPleaseAppState extends State<PhotoPleaseApp> {
   }
 
   Future<void> _load() async {
-    final language = widget.settings.language == 'system'
-        ? WidgetsBinding.instance.platformDispatcher.locale.languageCode
-        : widget.settings.language;
-    final value = await AppStrings.load(language);
+    final value = await AppStrings.load(
+      resolveLanguage(widget.settings.language),
+    );
     if (mounted) setState(() => strings = value);
   }
 
@@ -138,7 +146,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 storage: widget.storage,
               ),
             ),
-          );
+          ).then((_) {
+            // Leaving with the back gesture also counts as seen.
+            if (widget.settings.tutorialDone) return;
+            widget.settings.update(tutorialDone: true);
+            widget.storage.save(widget.settings);
+          });
         }
       });
     }
@@ -360,10 +373,20 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  String t(String key) => widget.strings.t(key);
+  late AppStrings strings = widget.strings;
+  final Future<PackageInfo> packageInfo = PackageInfo.fromPlatform();
+  String t(String key) => strings.t(key);
   void save() {
     widget.storage.save(widget.settings);
     setState(() {});
+  }
+
+  // This route keeps the strings it was opened with, so reload them here.
+  Future<void> _reloadStrings() async {
+    final next = await AppStrings.load(
+      resolveLanguage(widget.settings.language),
+    );
+    if (mounted) setState(() => strings = next);
   }
 
   @override
@@ -391,6 +414,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (v != null) {
                 widget.settings.update(language: v);
                 save();
+                _reloadStrings();
               }
             },
           ),
@@ -419,7 +443,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             context,
             MaterialPageRoute(
               builder: (_) => TutorialScreen(
-                strings: widget.strings,
+                strings: strings,
                 settings: widget.settings,
                 storage: widget.storage,
               ),
@@ -430,12 +454,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           title: Text(t('privacy')),
           onTap: () => Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => PrivacyScreen(strings: widget.strings),
-            ),
+            MaterialPageRoute(builder: (_) => PrivacyScreen(strings: strings)),
           ),
         ),
-        const ListTile(title: Text('0.2.2')),
+        FutureBuilder<PackageInfo>(
+          future: packageInfo,
+          builder: (_, snapshot) =>
+              ListTile(title: Text(snapshot.data?.version ?? '')),
+        ),
       ],
     ),
   );

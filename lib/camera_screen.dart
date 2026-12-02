@@ -36,7 +36,7 @@ class _CameraScreenState extends State<CameraScreen>
   int generation = 0;
   Future<void> _cameraOperation = Future<void>.value();
   bool busy = false, showReference = true, showGuides = true, comparing = false;
-  bool grid = false;
+  bool grid = false, covered = false;
   FlashMode flash = FlashMode.off;
   double opacity = .4, zoom = 1, minZoom = 1, maxZoom = 1;
   String? error;
@@ -54,7 +54,8 @@ class _CameraScreenState extends State<CameraScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _initialize();
+      // While another screen covers this one, _capture reopens the camera.
+      if (!covered) _initialize();
     } else if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused) {
       _close();
@@ -98,7 +99,10 @@ class _CameraScreenState extends State<CameraScreen>
       if (token != generation || !mounted) return;
       if (cameras.isEmpty) throw StateError(t('noCamera'));
       final desired =
-          direction ?? widget.reference?.lens ?? CameraLensDirection.back;
+          direction ??
+          selected?.lensDirection ??
+          widget.reference?.lens ??
+          CameraLensDirection.back;
       selected = cameras.firstWhere(
         (c) => c.lensDirection == desired,
         orElse: () => cameras.first,
@@ -120,6 +124,12 @@ class _CameraScreenState extends State<CameraScreen>
       maxZoom = await next.getMaxZoomLevel();
       zoom = 1.0.clamp(minZoom, maxZoom);
       await next.setZoomLevel(zoom);
+      try {
+        // A new controller starts in its own default mode; keep the shown one.
+        await next.setFlashMode(flash);
+      } catch (_) {
+        flash = FlashMode.off;
+      }
       if (mounted && token == generation) setState(() {});
     } on CameraException catch (e) {
       if (mounted && token == generation)
@@ -160,9 +170,14 @@ class _CameraScreenState extends State<CameraScreen>
       final lens = selected?.lensDirection ?? CameraLensDirection.back;
       await _close();
       if (!mounted) return;
+      covered = true;
       try {
         try {
-          await PhotoFilterProcessor.cropToComposition(path);
+          // Front captures are flipped to match the mirrored preview.
+          await PhotoFilterProcessor.cropToComposition(
+            path,
+            mirror: lens == CameraLensDirection.front,
+          );
         } catch (_) {
           // Keep the uncropped capture rather than losing the photo.
         }
@@ -185,6 +200,7 @@ class _CameraScreenState extends State<CameraScreen>
           );
         }
       } finally {
+        covered = false;
         await widget.storage.removeTemporary(path);
       }
       if (mounted) await _initialize(lens);
@@ -369,11 +385,11 @@ class _CameraScreenState extends State<CameraScreen>
                             ),
                             IconButton(
                               onPressed: _flash,
-                              icon: Icon(
-                                flash == FlashMode.off
-                                    ? Icons.flash_off
-                                    : Icons.flash_on,
-                              ),
+                              icon: Icon(switch (flash) {
+                                FlashMode.off => Icons.flash_off,
+                                FlashMode.auto => Icons.flash_auto,
+                                _ => Icons.flash_on,
+                              }),
                               color: Colors.white,
                               tooltip: t('flash'),
                             ),
