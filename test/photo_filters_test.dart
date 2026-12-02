@@ -13,6 +13,27 @@ void main() {
   }
   final source = Uint8List.fromList(img.encodeJpg(image, quality: 95));
 
+  test('landscape capture is center-cropped to 4:3', () {
+    final wide = img.Image(width: 160, height: 90);
+    wide.setPixelRgb(20, 45, 255, 0, 0);
+    final cropped = cropToCompositionFrame(wide);
+    expect([cropped.width, cropped.height], [120, 90]);
+    // 20 columns are removed from each side.
+    expect(cropped.getPixel(0, 45).r, 255);
+  });
+
+  test('portrait capture is center-cropped to 3:4', () {
+    final tall = img.Image(width: 90, height: 160);
+    tall.setPixelRgb(45, 20, 255, 0, 0);
+    final cropped = cropToCompositionFrame(tall);
+    expect([cropped.width, cropped.height], [90, 120]);
+    expect(cropped.getPixel(45, 0).r, 255);
+  });
+
+  test('capture already matching the frame is returned unchanged', () {
+    expect(identical(cropToCompositionFrame(image), image), isTrue);
+  });
+
   test('zero strength matches original and input bytes stay unchanged', () {
     final copy = Uint8List.fromList(source);
     final original = renderFilterBytes(source, PhotoFilterPreset.original, 0);

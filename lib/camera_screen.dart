@@ -6,6 +6,7 @@ import 'services.dart';
 import 'guide_painter.dart';
 import 'result_screen.dart';
 import 'composition_geometry.dart';
+import 'photo_filters.dart';
 
 class CameraScreen extends StatefulWidget {
   const CameraScreen({
@@ -104,7 +105,8 @@ class _CameraScreenState extends State<CameraScreen>
       );
       final next = CameraController(
         selected!,
-        ResolutionPreset.high,
+        // 4K where available; the plugin falls back to the closest size.
+        ResolutionPreset.ultraHigh,
         enableAudio: false,
         imageFormatGroup: ImageFormatGroup.jpeg,
       );
@@ -159,6 +161,12 @@ class _CameraScreenState extends State<CameraScreen>
       await _close();
       if (!mounted) return;
       try {
+        try {
+          await PhotoFilterProcessor.cropToComposition(path);
+        } catch (_) {
+          // Keep the uncropped capture rather than losing the photo.
+        }
+        if (!mounted) return;
         if (widget.reference == null) {
           await widget.onCapture?.call(path, lens);
         } else {

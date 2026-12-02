@@ -69,6 +69,27 @@ img.Image _decodeOrThrow(Uint8List bytes) {
   return img.bakeOrientation(decoded);
 }
 
+/// Center-crops an upright capture to the composition frame shown in the
+/// camera (3:4 portrait, 4:3 landscape), matching the preview's cover crop.
+img.Image cropToCompositionFrame(img.Image source) {
+  final target = source.height >= source.width ? 3 / 4 : 4 / 3;
+  var width = source.width;
+  var height = source.height;
+  if (width / height > target) {
+    width = (height * target).round();
+  } else {
+    height = (width / target).round();
+  }
+  if (width == source.width && height == source.height) return source;
+  return img.copyCrop(
+    source,
+    x: (source.width - width) ~/ 2,
+    y: (source.height - height) ~/ 2,
+    width: width,
+    height: height,
+  );
+}
+
 /// All rendered previews and exports use [applyPhotoFilter]. Only the JPEG
 /// encoding quality and preview resolution differ.
 Uint8List renderFilterBytes(
@@ -95,6 +116,16 @@ Uint8List renderFilterBytes(
 }
 
 class PhotoFilterProcessor {
+  /// Rewrites the capture at [path] so it contains only the composition
+  /// frame. Files that already match the frame are left untouched.
+  static Future<void> cropToComposition(String path) => Isolate.run(() async {
+    final file = File(path);
+    final image = _decodeOrThrow(await file.readAsBytes());
+    final cropped = cropToCompositionFrame(image);
+    if (identical(cropped, image)) return;
+    await file.writeAsBytes(img.encodeJpg(cropped, quality: 95), flush: true);
+  });
+
   static Future<Uint8List> preparePreview(String path) => Isolate.run(() async {
     final source = await File(path).readAsBytes();
     return renderFilterBytes(
