@@ -1,4 +1,4 @@
-# Photo Please / 사진 찍어주세요
+# 남친 카메라
 
 Flutter 3.50.1 / Dart 3.14 MVP. A reference photo is shown over the live camera. The shutter saves the camera plugin's original capture file; guide and reference layers are never composited into the photo.
 

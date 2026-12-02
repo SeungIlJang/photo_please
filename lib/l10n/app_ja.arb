@@ -1,5 +1,5 @@
 {
-  "@@locale":"ja", "appName":"写真を撮ってください", "headline":"思いどおりの構図で写真を撮りましょう。",
+  "@@locale":"ja", "appName":"남친 카메라", "headline":"思いどおりの構図で写真を撮りましょう。",
   "newReference":"構図を撮影", "newReferenceHint":"先に背景を撮影", "matchPhoto":"写真をまねて撮る", "matchPhotoHint":"選んだ写真をカメラに半透明で表示",
   "settings":"設定", "tutorial":"使い方", "privacy":"プライバシーポリシー", "error":"エラー", "cameraError":"カメラを開けません", "noCamera":"カメラがありません", "retry":"再試行",
   "captureError":"撮影に失敗しました", "flashUnavailable":"フラッシュは使えません", "imageError":"写真を表示できません", "back":"戻る", "guide":"人物ガイド", "grid":"グリッド", "flash":"フラッシュ", "alignHint":"半透明の写真と実際の背景を合わせてください。",

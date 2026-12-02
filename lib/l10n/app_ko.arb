@@ -1,5 +1,5 @@
 {
-  "@@locale":"ko", "appName":"사진 찍어주세요", "headline":"원하는 구도 그대로 사진을 찍어보세요.",
+  "@@locale":"ko", "appName":"남친 카메라", "headline":"원하는 구도 그대로 사진을 찍어보세요.",
   "newReference":"새 구도 촬영", "newReferenceHint":"원하는 배경을 먼저 촬영하세요", "matchPhoto":"사진 따라 찍기", "matchPhotoHint":"선택한 사진을 카메라에 반투명하게 표시",
   "settings":"설정", "tutorial":"사용 방법", "privacy":"개인정보처리방침", "error":"오류", "cameraError":"카메라를 열 수 없습니다", "noCamera":"사용 가능한 카메라가 없습니다", "retry":"다시 시도",
   "captureError":"촬영에 실패했습니다", "flashUnavailable":"플래시를 사용할 수 없습니다", "imageError":"사진을 표시할 수 없습니다", "back":"뒤로", "guide":"인물 가이드", "grid":"격자", "flash":"플래시", "alignHint":"반투명 사진과 실제 배경을 맞춰주세요.",

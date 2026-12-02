@@ -1,5 +1,5 @@
 {
-  "@@locale":"en", "appName":"Photo Please", "headline":"Take a photo with the composition you want.",
+  "@@locale":"en", "appName":"남친 카메라", "headline":"Take a photo with the composition you want.",
   "newReference":"Capture Reference", "newReferenceHint":"Photograph the scene first", "matchPhoto":"Match a Photo", "matchPhotoHint":"Overlay a library photo on the camera",
   "settings":"Settings", "tutorial":"How to Use", "privacy":"Privacy Policy", "error":"Error", "cameraError":"Could not open the camera", "noCamera":"No camera available", "retry":"Retry",
   "captureError":"Could not take photo", "flashUnavailable":"Flash unavailable", "imageError":"Could not display photo", "back":"Back", "guide":"Person guide", "grid":"Grid", "flash":"Flash", "alignHint":"Align the transparent photo with the scene.",
