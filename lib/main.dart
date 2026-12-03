@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'
@@ -10,104 +11,57 @@ import 'services.dart';
 import 'camera_screen.dart';
 import 'guide_editor.dart';
 import 'ads.dart';
-import 'debug_error_screen.dart';
-
-// DIAGNOSTIC BUILD: surface any startup error on screen instead of crashing.
-void _showStartupError(Object error, StackTrace stack) {
-  runApp(
-    MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        backgroundColor: const Color(0xff2a0000),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'STARTUP ERROR (진단용 빌드)',
-                  style: TextStyle(
-                    color: Colors.orangeAccent,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SelectableText(
-                  '$error',
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
-                ),
-                const SizedBox(height: 12),
-                SelectableText(
-                  '$stack',
-                  style: const TextStyle(color: Colors.white70, fontSize: 11),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-}
+import 'error_screen.dart';
 
 String resolveLanguage(String setting) => setting == 'system'
     ? WidgetsBinding.instance.platformDispatcher.locale.languageCode
     : setting;
 
 void main() {
-  runZonedGuarded(
-    () async {
-      WidgetsFlutterBinding.ensureInitialized();
-      if (kDebugMode) {
-        FlutterError.onError = (details) {
-          FlutterError.presentError(details);
-          debugFailure.show(
-            details.exception,
-            details.stack ?? StackTrace.current,
-          );
-        };
-      } else {
-        FlutterError.onError = (details) {
-          _showStartupError(
-            details.exception,
-            details.stack ?? StackTrace.current,
-          );
-        };
-      }
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    // Every unhandled error is shown on screen, in release builds too, so it
+    // can be captured and reported.
+    FlutterError.onError = (details) {
+      FlutterError.presentError(details);
+      appFailure.show(details.exception, details.stack ?? StackTrace.current);
+    };
+    PlatformDispatcher.instance.onError = (error, stack) {
+      appFailure.show(error, stack);
+      return true;
+    };
+    try {
+      // Guides are placed in a portrait frame; rotating would misalign them.
+      await SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+      ]);
+      final settings = AppSettings();
+      final storage = AppStorage();
+      await storage.load(settings);
       try {
-        // Guides are placed in a portrait frame; rotating would misalign them.
-        await SystemChrome.setPreferredOrientations([
-          DeviceOrientation.portraitUp,
-        ]);
-        final settings = AppSettings();
-        final storage = AppStorage();
-        await storage.load(settings);
-        try {
-          await storage.cleanOldTemporary();
-        } catch (error, stack) {
-          // Cache maintenance must not prevent the camera app from launching.
-          if (kDebugMode) debugFailure.show(error, stack);
-        }
-        runApp(
-          DebugErrorScreen(
-            child: PhotoPleaseApp(settings: settings, storage: storage),
-          ),
-        );
-      } catch (e, s) {
-        _showStartupError(e, s);
+        await storage.cleanOldTemporary();
+      } catch (error, stack) {
+        // Cache maintenance must not prevent the camera app from launching.
+        if (kDebugMode) appFailure.show(error, stack);
       }
-    },
-    (e, s) {
-      if (kDebugMode) {
-        debugPrint('$e\n$s');
-        debugFailure.show(e, s);
-      } else {
-        _showStartupError(e, s);
-      }
-    },
-  );
+      runApp(
+        ErrorReportScreen(
+          child: PhotoPleaseApp(settings: settings, storage: storage),
+        ),
+      );
+    } catch (error, stack) {
+      appFailure.show(error, stack, startup: true);
+      runApp(const ErrorReportScreen(child: SizedBox.shrink()));
+    }
+    try {
+      final info = await PackageInfo.fromPlatform();
+      appFailure.appInfo =
+          '${info.version}+${info.buildNumber} · '
+          '${Platform.operatingSystem} ${Platform.operatingSystemVersion}';
+    } catch (_) {
+      // The report is still useful without the version line.
+    }
+  }, appFailure.show);
 }
 
 class PhotoPleaseApp extends StatefulWidget {
