@@ -23,16 +23,16 @@ Google Play listing copy and graphics are in [PLAY_STORE_LISTING.md](PLAY_STORE_
 - Reference and final captures use `ResolutionPreset.high` and the same lens direction when available. Device dependent capture/preview field of view and orientation still require physical device checks.
 - Working images are copied to the app cache and removed when their workflow closes. Only the explicit Save action copies the final image to the system gallery. Share opens the system share sheet.
 - The result screen starts with **Original**. Bright, Natural, Film and Cool presets can be adjusted from 0–100%. A reduced preview and the full-resolution saved/shared output use the same color adjustment function. Filtered exports never overwrite the camera original. A shared file copy remains in cache for the receiving app and old working files are cleaned on the next app launch.
-- The camera screen has no ads. Debug builds use Google's official test banner IDs on Home and Result. Release builds have ads disabled until production IDs and a regional consent flow are configured.
-- The level indicator, selectable aspect ratios, adjustable gallery crop, guide color selector and production AdMob consent are pending. A custom launcher icon and color splash are included.
+- The app shows no ads. The `google_mobile_ads` SDK was removed because its native auto-initialization crashed release builds at startup; `lib/ads.dart` keeps an empty `BannerAdWidget` placeholder on Home and Result.
+- The level indicator, selectable aspect ratios, adjustable gallery crop, guide color selector and ads (with a consent flow) are pending. A custom launcher icon and color splash are included.
 
 ## Packages
 
-`camera ^0.12.2`, `image_picker ^1.2.4`, `shared_preferences ^2.5.5`, `path_provider ^2.1.6`, `gal ^3.0.1`, `share_plus ^13.3.1`, `google_mobile_ads ^9.2.0`, `image ^4.13.1`, plus Flutter, `flutter_lints ^6.0.0` and `flutter_launcher_icons ^0.14.4` for development. Exact resolved versions are in `pubspec.lock`.
+`camera ^0.12.2`, `image_picker ^1.2.4`, `shared_preferences ^2.5.5`, `path_provider ^2.1.6`, `gal ^3.0.1`, `share_plus ^13.3.1`, `package_info_plus ^10.2.2`, `image ^4.13.1`, plus Flutter, `flutter_lints ^6.0.0` and `flutter_launcher_icons ^0.14.4` for development. Exact resolved versions are in `pubspec.lock`.
 
 ## Release configuration
 
-The Android application ID is `com.photoplease.app`; keep it unchanged for future releases. Configure the iOS bundle ID separately. Replace the test AdMob application IDs in the platform manifests and test banner IDs in `lib/ads.dart` only after adding a consent flow where required. Configure app store privacy disclosures and review `PRIVACY_POLICY.md`. Create a signing key / Apple signing profile and app icon before publishing.
+The Android application ID is `com.photoplease.app`; keep it unchanged for future releases. Configure the iOS bundle ID separately. To ship ads, restore the `google_mobile_ads` plugin, a real AdMob application ID in the platform manifests and the banner in `lib/ads.dart` together, with a consent flow where required, and verify a release build starts. Configure app store privacy disclosures and review `PRIVACY_POLICY.md`. Create a signing key / Apple signing profile and app icon before publishing.
 
 ## Validation
 
