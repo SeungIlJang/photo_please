@@ -57,8 +57,16 @@ android {
         }
         release {
             signingConfig = signingConfigs.getByName("release")
+            // Adds to the rules Flutter already applies to release builds.
+            proguardFiles("proguard-rules.pro")
         }
     }
+}
+
+dependencies {
+    // play-services-ads asks for WorkManager 2.7.0 (Room 2.2.5), whose keep
+    // rules predate R8 full mode. A current version ships correct rules.
+    implementation("androidx.work:work-runtime:2.10.0")
 }
 
 kotlin {
