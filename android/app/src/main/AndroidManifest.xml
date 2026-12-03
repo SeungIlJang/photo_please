@@ -6,8 +6,8 @@
         android:label="남친 카메라"
         android:name=".App"
         android:icon="@mipmap/ic_launcher">
-        <!-- AdMob APPLICATION_ID removed with the google_mobile_ads plugin to fix a
-             release-only native startup crash. Restore both together when shipping ads. -->
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

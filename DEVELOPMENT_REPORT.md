@@ -16,7 +16,7 @@
 - 원본 촬영 파일의 갤러리 저장, 시스템 공유, 확대, 참고 사진과 나란히 비교, 다시 찍기
 - 결과 화면에서 원본·화사하게·내추럴·필름·청량 필터, 0–100% 강도 조절, 원본 길게 보기. 보정 파일은 기기에서만 생성하고 원본 촬영 파일을 덮어쓰지 않음
 - 한국어·영어·일본어 ARB 리소스, 로컬 설정 저장
-- 앱 아이콘, 오렌지 스플래시. 광고는 없음(홈/결과 화면의 `BannerAdWidget`은 빈 자리 표시)
+- 홈/결과 화면의 AdMob 테스트 배너, 앱 아이콘, 오렌지 스플래시
 - Shorebird 코드 푸시 앱 ID와 자동 업데이트 설정, Android 인터넷 권한, 출시 서명 설정 추가. 최초 Shorebird 릴리스는 미생성 상태이며, 배포 후 Dart 코드 패치 가능 (`OTA.md`)
 
 ## 주요 파일
@@ -26,15 +26,15 @@
 - `lib/guide_editor.dart`, `lib/guide_painter.dart`, `lib/composition_geometry.dart`: 독립적인 사람 위치 편집·표시와 공통 구도 좌표
 - `lib/result_screen.dart`: 결과, 저장, 공유
 - `lib/photo_filters.dart`: 필터 보정, 축소 미리보기, 원본 해상도 내보내기
-- `lib/services.dart`, `lib/models.dart`, `lib/ads.dart`: 저장, 모델, 광고 자리 표시(빈 위젯)
+- `lib/services.dart`, `lib/models.dart`, `lib/ads.dart`: 저장, 모델, 광고
 - `lib/l10n/*.arb`: 3개 언어 리소스
-- `android/`, `ios/`: 플랫폼 프로젝트와 권한
+- `android/`, `ios/`: 플랫폼 프로젝트와 권한/광고 테스트 ID
 - `assets/icons/app_icon.png`, `PRIVACY_POLICY.md`, `README.md`, `test/`
 - `shorebird.yaml`, `OTA.md`, `android/key.properties.example`: OTA 앱 설정과 최초 배포·패치 절차
 
 ## 의존성
 
-Flutter 3.50.1, Dart 3.14.0. 주요 해결 버전: `camera 0.12.2`, `image_picker 1.2.4`, `shared_preferences 2.5.6`, `path_provider 2.1.6`, `gal 3.0.1`, `share_plus 13.3.1`, `package_info_plus 10.2.2`, `image 4.13.1`, `flutter_launcher_icons 0.14.4`. 전체 버전은 `pubspec.lock` 참조.
+Flutter 3.50.1, Dart 3.14.0. 주요 해결 버전: `camera 0.12.2`, `image_picker 1.2.4`, `shared_preferences 2.5.6`, `path_provider 2.1.6`, `gal 3.0.1`, `share_plus 13.3.1`, `google_mobile_ads 9.2.0`, `package_info_plus 10.2.2`, `image 4.13.1`, `flutter_launcher_icons 0.14.4`. 전체 버전은 `pubspec.lock` 참조.
 
 ## 검증 결과
 
@@ -53,15 +53,16 @@ Flutter 3.50.1, Dart 3.14.0. 주요 해결 버전: `camera 0.12.2`, `image_picke
 
 - 실시간 수평계, 촬영 비율 선택(1:1·16:9), 갤러리 사진 Crop 위치 조절, 가이드 색상 선택은 미구현
 - 참고 이미지의 중앙 `BoxFit.cover` Crop과 카메라 미리보기를 같은 4:3 영역에 표시한다. 촬영 직후 결과 파일을 같은 구도 영역(세로 3:4, 가로 4:3)으로 중앙 Crop해 다시 저장하므로 프레임 밖 영역은 결과에 남지 않는다(JPEG 품질 95 재인코딩, Crop 실패 시 원본 유지). 촬영 해상도는 `ResolutionPreset.ultraHigh`(지원 기기에서 4K)이며, 저사양 기기의 미리보기 성능과 Crop 처리 시간은 실기기 확인이 필요하다. 전면 카메라 촬영본은 미리보기(거울상)와 맞도록 좌우 반전해 저장하고, 화면은 세로 방향으로 고정한다. 기기별 미리보기/촬영 화각, 전면 카메라 반전 방향이 실제 미리보기와 일치하는지, EXIF 방향은 실기기에서 확인이 필요하다.
-- `google_mobile_ads` SDK가 앱 시작 시 네이티브에서 자동 초기화되며 릴리스 빌드(AAB)를 크래시시켜, 플러그인과 AdMob 앱 ID를 제거했다. 광고를 다시 넣을 때는 플러그인·실제 앱 ID·동의 절차를 함께 복원하고 릴리스 빌드 실행을 먼저 확인한다.
+- 생산용 AdMob ID와 지역별 광고 동의 절차가 없어 릴리스 빌드의 광고를 비활성화했다.
+- 주의: `google_mobile_ads` SDK는 `ebd7a41`에서 릴리스 빌드(AAB) 시작 크래시의 원인으로 지목되어 제거됐다가 다시 복원됐다. 크래시의 정확한 원인은 확인되지 않았으므로 릴리스 빌드에서 재발할 수 있다. 재발하면 `CrashActivity` 화면의 스택으로 원인을 확인한다.
 - 오류 표시: 디버그·릴리스 모두에서 처리되지 않은 Dart 오류는 캡처용 전체 화면 보고서(`lib/error_screen.dart`)로 표시한다. 첫 오류만 유지하며, 시작 단계 오류가 아니면 닫고 보던 화면으로 돌아갈 수 있다. Flutter가 뜨기 전의 Android Java/Kotlin 크래시는 별도 프로세스의 `CrashActivity`(`App.kt`에서 처리기 설치)가 스택을 화면에 보여 준다. NDK 수준의 네이티브 크래시(SIGSEGV 등)와 ANR은 잡지 못한다. iOS에는 네이티브 크래시 화면이 없다.
-- 개인정보처리방침은 현재 앱 동작과 Shorebird 데이터 흐름을 반영했다. 운영자 이름·문의 이메일은 아직 확인되지 않아 GitHub 문의 게시판을 임시 문의 창구로 사용한다. Play Console 제출 전에 운영자 정보와 데이터 보안 양식을 확인해야 한다.
-- 자동화 테스트는 구도 계산, 가이드 UI, 다국어 리소스, 필터 픽셀 처리에 한정된다. 카메라, 갤러리, 저장·공유는 실기기 테스트가 필요하다.
+- 개인정보처리방침은 현재 앱 동작과 Shorebird·개발용 광고 데이터 흐름을 반영했다. 운영자 이름·문의 이메일은 아직 확인되지 않아 GitHub 문의 게시판을 임시 문의 창구로 사용한다. Play Console 제출 전에 운영자 정보와 데이터 보안 양식을 확인해야 한다.
+- 자동화 테스트는 구도 계산, 가이드 UI, 다국어 리소스, 필터 픽셀 처리에 한정된다. 카메라, 갤러리, 광고, 저장·공유는 실기기 테스트가 필요하다.
 - 필터 저장·공유의 기기별 처리 속도, 색감, EXIF/ICC 메타데이터 결과와 공유 앱 전달 완료는 실기기에서 확인해야 한다.
 
 ## 사용자가 출시 전에 설정할 항목
 
 1. Android application ID `com.photoplease.app`과 Play Console 등록 정보를 확인하고, iOS bundle ID와 앱 서명 정보를 설정한다.
-2. 스토어 개인정보 고지를 설정한다. 광고를 도입할 경우 AdMob 앱/배너 ID와 필요한 지역의 동의 절차를 먼저 갖춘다.
+2. 운영 AdMob 앱/배너 ID, 필요한 지역의 동의 절차, 스토어 개인정보 고지를 설정한다.
 3. 개인정보처리방침에 운영 주체, 연락처, 시행일, 관할별 고지를 채운다.
 4. Android/iPhone 실기기에서 촬영 정렬, 권한 거부/복구, 저장, 공유, 세로/가로, 전면/후면 카메라를 검증한다.
