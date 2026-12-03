@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'
@@ -11,37 +12,42 @@ import 'guide_editor.dart';
 import 'ads.dart';
 import 'debug_error_screen.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  if (kDebugMode) {
-    FlutterError.onError = (details) {
-      FlutterError.presentError(details);
-      debugFailure.show(details.exception, details.stack ?? StackTrace.current);
-    };
-    PlatformDispatcher.instance.onError = (error, stack) {
-      debugPrint('$error\n$stack');
-      debugFailure.show(error, stack);
-      return true;
-    };
-  }
-  // Guides are placed in a portrait frame; rotating would misalign them.
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  final settings = AppSettings();
-  final storage = AppStorage();
-  try {
-    await storage.load(settings);
-  } catch (error, stack) {
-    if (!kDebugMode) rethrow;
-    debugFailure.show(error, stack, startup: true);
-  }
-  try {
-    await storage.cleanOldTemporary();
-  } catch (error, stack) {
-    if (kDebugMode) debugFailure.show(error, stack);
-  }
+// DIAGNOSTIC BUILD: surface any startup error on screen instead of crashing.
+void _showStartupError(Object error, StackTrace stack) {
   runApp(
-    DebugErrorScreen(
-      child: PhotoPleaseApp(settings: settings, storage: storage),
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        backgroundColor: const Color(0xff2a0000),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'STARTUP ERROR (진단용 빌드)',
+                  style: TextStyle(
+                    color: Colors.orangeAccent,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SelectableText(
+                  '$error',
+                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                ),
+                const SizedBox(height: 12),
+                SelectableText(
+                  '$stack',
+                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     ),
   );
 }
@@ -49,6 +55,60 @@ void main() async {
 String resolveLanguage(String setting) => setting == 'system'
     ? WidgetsBinding.instance.platformDispatcher.locale.languageCode
     : setting;
+
+void main() {
+  runZonedGuarded(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
+      if (kDebugMode) {
+        FlutterError.onError = (details) {
+          FlutterError.presentError(details);
+          debugFailure.show(
+            details.exception,
+            details.stack ?? StackTrace.current,
+          );
+        };
+      } else {
+        FlutterError.onError = (details) {
+          _showStartupError(
+            details.exception,
+            details.stack ?? StackTrace.current,
+          );
+        };
+      }
+      try {
+        // Guides are placed in a portrait frame; rotating would misalign them.
+        await SystemChrome.setPreferredOrientations([
+          DeviceOrientation.portraitUp,
+        ]);
+        final settings = AppSettings();
+        final storage = AppStorage();
+        await storage.load(settings);
+        try {
+          await storage.cleanOldTemporary();
+        } catch (error, stack) {
+          // Cache maintenance must not prevent the camera app from launching.
+          if (kDebugMode) debugFailure.show(error, stack);
+        }
+        runApp(
+          DebugErrorScreen(
+            child: PhotoPleaseApp(settings: settings, storage: storage),
+          ),
+        );
+      } catch (e, s) {
+        _showStartupError(e, s);
+      }
+    },
+    (e, s) {
+      if (kDebugMode) {
+        debugPrint('$e\n$s');
+        debugFailure.show(e, s);
+      } else {
+        _showStartupError(e, s);
+      }
+    },
+  );
+}
 
 class PhotoPleaseApp extends StatefulWidget {
   const PhotoPleaseApp({
