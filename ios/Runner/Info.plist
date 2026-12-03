@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Take photos using a reference composition.</string>
+	<string>참고 구도에 맞춰 사진을 촬영하기 위해 카메라를 사용합니다.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose a photo as a composition reference.</string>
+	<string>촬영 구도의 참고 사진을 선택하기 위해 사진 보관함을 사용합니다.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Save your finished photo to the library.</string>
+	<string>완성한 사진을 사진 보관함에 저장하기 위해 사용합니다.</string>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-3940256099942544~1458002511</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
@@ -34,6 +34,14 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ko</string>
+		<string>en</string>
+		<string>ja</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
