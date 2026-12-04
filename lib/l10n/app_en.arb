@@ -9,5 +9,7 @@
   "filter_original":"Original", "filter_bright":"Bright", "filter_natural":"Natural", "filter_film":"Film", "filter_cool":"Cool", "filterStrength":"Filter strength", "holdOriginal":"Hold for original", "filterError":"Filter failed",
   "step1":"Photograph your desired background.", "step2":"Place a person guide in the photo.", "step3":"Hand the phone to someone else.", "step4":"Align the transparent photo with the live scene.", "step5":"Press the shutter to complete the photo.",
   "creditsLeft":"{n} saves left", "recharge":"Watch an ad for {n} saves", "creditsEmpty":"You have used all your saves. Watch an ad to the end to get {n} more.", "watchAd":"Watch ad", "cancel":"Cancel", "recharged":"Added {n} saves", "adFallback":"No ad could be loaded, so {n} free saves were added", "adUnavailable":"No ad could be loaded. Please try again later.", "adIncomplete":"Watch the ad to the end to get saves",
+  "updateChecking":"Checking for updates…", "updating":"Updating…", "updateReady":"Update downloaded. Close and reopen the app to apply it.", "closeApp":"Close app", "continueUse":"Keep using",
+  "rechargeFree":"Add {n} saves", "creditsEmptyFree":"You have used all your saves. Refill to get {n} more.",
   "privacyBody":"Photos are processed on your device. This app does not send photos to its own server. Saving copies a photo to your system gallery. Sharing passes it to the system share sheet. A Google AdMob rewarded ad may be shown when you refill your saves; the ad SDK may process device and network information."
 }

@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'
     show DeviceOrientation, SystemChrome, rootBundle;
 import 'package:image_picker/image_picker.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'models.dart';
 import 'services.dart';
 import 'camera_screen.dart';
 import 'guide_editor.dart';
 import 'ads.dart';
+import 'app_update.dart';
 import 'error_screen.dart';
 
 String resolveLanguage(String setting) => setting == 'system'
@@ -53,14 +53,9 @@ void main() {
       appFailure.show(error, stack, startup: true);
       runApp(const ErrorReportScreen(child: SizedBox.shrink()));
     }
-    try {
-      final info = await PackageInfo.fromPlatform();
-      appFailure.appInfo =
-          '${info.version}+${info.buildNumber} · '
-          '${Platform.operatingSystem} ${Platform.operatingSystemVersion}';
-    } catch (_) {
-      // The report is still useful without the version line.
-    }
+    appFailure.appInfo =
+        '${await appVersionLabel()} · '
+        '${Platform.operatingSystem} ${Platform.operatingSystemVersion}';
   }, appFailure.show);
 }
 
@@ -118,10 +113,13 @@ class _PhotoPleaseAppState extends State<PhotoPleaseApp> {
         brightness: Brightness.dark,
         colorSchemeSeed: const Color(0xffff6b35),
       ),
-      home: HomeScreen(
+      home: UpdateGate(
         strings: t,
-        settings: widget.settings,
-        storage: widget.storage,
+        child: HomeScreen(
+          strings: t,
+          settings: widget.settings,
+          storage: widget.storage,
+        ),
       ),
     );
   }
@@ -144,6 +142,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   bool busy = false;
   bool recharging = false;
+  final Future<String> version = appVersionLabel();
   String t(String key) => widget.strings.t(key);
 
   @override
@@ -214,7 +213,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final watch = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        content: Text(widget.strings.count('creditsEmpty', rewardCredits)),
+        content: Text(
+          widget.strings.count(
+            adsEnabled ? 'creditsEmpty' : 'creditsEmptyFree',
+            rewardCredits,
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -222,7 +226,11 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(t('watchAd')),
+            child: Text(
+              adsEnabled
+                  ? t('watchAd')
+                  : widget.strings.count('rechargeFree', rewardCredits),
+            ),
           ),
         ],
       ),
@@ -377,9 +385,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : const Icon(Icons.play_circle_outline),
+                              : Icon(
+                                  adsEnabled
+                                      ? Icons.play_circle_outline
+                                      : Icons.add_circle_outline,
+                                ),
                           label: Text(
-                            widget.strings.count('recharge', rewardCredits),
+                            widget.strings.count(
+                              adsEnabled ? 'recharge' : 'rechargeFree',
+                              rewardCredits,
+                            ),
                           ),
                         ),
                       ],
@@ -410,6 +425,16 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             child: Text(t('privacy')),
+          ),
+          FutureBuilder<String>(
+            future: version,
+            builder: (context, snapshot) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                snapshot.data ?? '',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
           ),
         ],
       ),
@@ -471,7 +496,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   late AppStrings strings = widget.strings;
-  final Future<PackageInfo> packageInfo = PackageInfo.fromPlatform();
+  final Future<String> version = appVersionLabel();
   String t(String key) => strings.t(key);
   void save() {
     widget.storage.save(widget.settings);
@@ -554,10 +579,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             MaterialPageRoute(builder: (_) => PrivacyScreen(strings: strings)),
           ),
         ),
-        FutureBuilder<PackageInfo>(
-          future: packageInfo,
-          builder: (_, snapshot) =>
-              ListTile(title: Text(snapshot.data?.version ?? '')),
+        FutureBuilder<String>(
+          future: version,
+          builder: (_, snapshot) => ListTile(title: Text(snapshot.data ?? '')),
         ),
       ],
     ),
