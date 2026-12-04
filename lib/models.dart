@@ -40,12 +40,19 @@ class ReferencePhoto {
   double get aspect => width / height;
 }
 
+/// Photo saves: given on first launch, per rewarded ad, and when no ad could
+/// be loaded while none are left.
+const freeCredits = 10;
+const rewardCredits = 10;
+const fallbackCredits = 3;
+
 class AppSettings extends ChangeNotifier {
   String language = 'system';
   double opacity = .4;
   bool grid = false;
   bool level = false;
   bool tutorialDone = false;
+  int credits = freeCredits;
   Color guideColor = Colors.white;
 
   void update({
@@ -54,6 +61,7 @@ class AppSettings extends ChangeNotifier {
     bool? grid,
     bool? level,
     bool? tutorialDone,
+    int? credits,
     Color? guideColor,
   }) {
     this.language = language ?? this.language;
@@ -61,6 +69,7 @@ class AppSettings extends ChangeNotifier {
     this.grid = grid ?? this.grid;
     this.level = level ?? this.level;
     this.tutorialDone = tutorialDone ?? this.tutorialDone;
+    this.credits = credits ?? this.credits;
     this.guideColor = guideColor ?? this.guideColor;
     notifyListeners();
   }

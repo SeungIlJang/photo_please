@@ -143,6 +143,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool busy = false;
+  bool recharging = false;
   String t(String key) => widget.strings.t(key);
 
   @override
@@ -175,8 +176,64 @@ class _HomeScreenState extends State<HomeScreen> {
     context,
   ).showSnackBar(SnackBar(content: Text('${t('error')}: $e')));
 
+  void notice(String message) => ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(message)));
+
+  Future<void> _recharge() async {
+    if (recharging) return;
+    setState(() => recharging = true);
+    final result = await showRewardedAd();
+    final settings = widget.settings;
+    // Without an ad, only someone who would otherwise be stuck gets saves.
+    final added = switch (result) {
+      RewardResult.earned => rewardCredits,
+      RewardResult.unavailable when settings.credits <= 0 => fallbackCredits,
+      _ => 0,
+    };
+    if (added > 0) {
+      settings.update(credits: settings.credits + added);
+      await widget.storage.save(settings);
+    }
+    if (!mounted) return;
+    setState(() => recharging = false);
+    if (added > 0) {
+      final key = result == RewardResult.earned ? 'recharged' : 'adFallback';
+      notice(widget.strings.count(key, added));
+    } else {
+      notice(
+        t(result == RewardResult.skipped ? 'adIncomplete' : 'adUnavailable'),
+      );
+    }
+  }
+
+  /// Asks for a recharge when no saves are left. Checked only before a shoot
+  /// starts, so the person holding the phone is never interrupted.
+  Future<bool> _hasCredit() async {
+    if (!photoLimitEnabled || widget.settings.credits > 0) return true;
+    final watch = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(widget.strings.count('creditsEmpty', rewardCredits)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(t('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(t('watchAd')),
+          ),
+        ],
+      ),
+    );
+    if (watch != true) return false;
+    await _recharge();
+    return mounted && widget.settings.credits > 0;
+  }
+
   Future<void> _gallery() async {
-    if (busy) return;
+    if (busy || !await _hasCredit() || busy) return;
     setState(() => busy = true);
     String? temporaryPath;
     try {
@@ -210,6 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _referenceCamera() async {
+    if (!await _hasCredit() || !mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -299,6 +357,32 @@ class _HomeScreenState extends State<HomeScreen> {
                         subtitle: t('matchPhotoHint'),
                         onTap: busy ? null : _gallery,
                       ),
+                      if (photoLimitEnabled) ...[
+                        const SizedBox(height: 24),
+                        Text(
+                          widget.strings.count(
+                            'creditsLeft',
+                            widget.settings.credits,
+                          ),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: recharging ? null : _recharge,
+                          icon: recharging
+                              ? const SizedBox.square(
+                                  dimension: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.play_circle_outline),
+                          label: Text(
+                            widget.strings.count('recharge', rewardCredits),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -327,7 +411,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: Text(t('privacy')),
           ),
-          const BannerAdWidget(),
         ],
       ),
     ),
