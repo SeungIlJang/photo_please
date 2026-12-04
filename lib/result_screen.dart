@@ -119,7 +119,16 @@ class _PhotoResultScreenState extends State<PhotoResultScreen> {
       final path = processedPath ?? widget.path;
       if (save) {
         await widget.storage.savePhoto(path);
-        if (mounted) _notice(t('saved'));
+        final settings = widget.settings;
+        // A shoot that has started is never blocked, so this stops at zero.
+        if (photoLimitEnabled && settings.credits > 0) {
+          settings.update(credits: settings.credits - 1);
+          await widget.storage.save(settings);
+        }
+        if (mounted) {
+          final left = widget.strings.count('creditsLeft', settings.credits);
+          _notice(photoLimitEnabled ? '${t('saved')} · $left' : t('saved'));
+        }
       } else {
         await widget.storage.sharePhoto(path);
         shared = true;
@@ -304,7 +313,6 @@ class _PhotoResultScreenState extends State<PhotoResultScreen> {
                 ],
               ),
             ),
-            const BannerAdWidget(),
           ],
         ),
       ),

@@ -23,7 +23,8 @@ Google Play listing copy and graphics are in [PLAY_STORE_LISTING.md](PLAY_STORE_
 - Reference and final captures use `ResolutionPreset.high` and the same lens direction when available. Device dependent capture/preview field of view and orientation still require physical device checks.
 - Working images are copied to the app cache and removed when their workflow closes. Only the explicit Save action copies the final image to the system gallery. Share opens the system share sheet.
 - The result screen starts with **Original**. Bright, Natural, Film and Cool presets can be adjusted from 0–100%. A reduced preview and the full-resolution saved/shared output use the same color adjustment function. Filtered exports never overwrite the camera original. A shared file copy remains in cache for the receiving app and old working files are cleaned on the next app launch.
-- The camera screen has no ads. Debug builds use Google's official test banner IDs on Home and Result. Release builds have ads disabled until production IDs and a regional consent flow are configured.
+- Saving a photo to the gallery uses one save. A new install has 10; watching a rewarded ad to the end from Home adds 10. The count is checked only before a shoot starts on Home, never during one, and sharing does not use a save. If no ad can be loaded while none are left, 3 are added for free. The count is stored on the device, so reinstalling resets it.
+- There are no banner ads. Until launch every build, release included, uses Google's official test AdMob app ID and test rewarded ID, so the ads earn nothing. Before launch, set the production app ID in the platform manifests and the production rewarded IDs in `lib/ads.dart`; a regional consent flow is still missing.
 - The level indicator, selectable aspect ratios, adjustable gallery crop, guide color selector and production AdMob consent are pending. A custom launcher icon and color splash are included.
 
 ## Packages
@@ -32,7 +33,7 @@ Google Play listing copy and graphics are in [PLAY_STORE_LISTING.md](PLAY_STORE_
 
 ## Release configuration
 
-The Android application ID is `com.photoplease.app`; keep it unchanged for future releases. Configure the iOS bundle ID separately. Replace the test AdMob application IDs in the platform manifests and test banner IDs in `lib/ads.dart` only after adding a consent flow where required. Configure app store privacy disclosures and review `PRIVACY_POLICY.md`. Create a signing key / Apple signing profile and app icon before publishing.
+The Android application ID is `com.photoplease.app`; keep it unchanged for future releases. Configure the iOS bundle ID separately. Replace the test AdMob application IDs in the platform manifests and fill in the production rewarded IDs in `lib/ads.dart` only after adding a consent flow where required. Configure app store privacy disclosures and review `PRIVACY_POLICY.md`. Create a signing key / Apple signing profile and app icon before publishing.
 
 ## Validation
 

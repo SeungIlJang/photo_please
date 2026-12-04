@@ -17,6 +17,7 @@ class AppStorage {
       grid: await _prefs.getBool('grid') ?? false,
       level: await _prefs.getBool('level') ?? false,
       tutorialDone: await _prefs.getBool('tutorialDone') ?? false,
+      credits: await _prefs.getInt('credits') ?? freeCredits,
     );
   }
 
@@ -27,6 +28,7 @@ class AppStorage {
       _prefs.setBool('grid', s.grid),
       _prefs.setBool('level', s.level),
       _prefs.setBool('tutorialDone', s.tutorialDone),
+      _prefs.setInt('credits', s.credits),
     ]);
   }
 
@@ -86,6 +88,9 @@ class AppStrings {
   AppStrings._(this.values);
   final Map<String, dynamic> values;
   String t(String key) => values[key] as String? ?? key;
+
+  /// [t] with the `{n}` placeholder filled in.
+  String count(String key, int n) => t(key).replaceAll('{n}', '$n');
   static Future<AppStrings> load(String code) async {
     final selected = ['ko', 'en', 'ja'].contains(code) ? code : 'en';
     final raw = await rootBundle.loadString('lib/l10n/app_$selected.arb');
