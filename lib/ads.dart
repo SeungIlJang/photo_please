@@ -3,43 +3,54 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
-// Production rewarded ad unit IDs from AdMob (ca-app-pub-XXXX/YYYY). Until
-// launch they stay empty and release builds show Google's test ads, which earn
-// nothing. Before launch, set them together with the AdMob app ID in
-// AndroidManifest.xml / Info.plist, which still hold Google's test app IDs.
+// Production rewarded ad unit IDs from AdMob (ca-app-pub-XXXX/YYYY). While one
+// is empty that platform shows no ad at all and a recharge is granted at once.
+// For launch, set them together with the AdMob app ID in AndroidManifest.xml /
+// Info.plist, which still hold Google's test app IDs.
 const _productionRewardedAndroid = '';
 const _productionRewardedIos = '';
 
-// Google's official test rewarded IDs.
+// Google's official test rewarded IDs, used by non-release builds once the
+// production IDs are set.
 const _testRewardedAndroid = 'ca-app-pub-3940256099942544/5224354917';
 const _testRewardedIos = 'ca-app-pub-3940256099942544/1712485313';
 
-/// The rewarded unit for this build: the production one in a release build
-/// once it is set, otherwise Google's test unit.
-String rewardedAdUnitId({
+/// The rewarded unit for this build, or null while ads are switched off.
+String? rewardedAdUnitId({
   required bool release,
   required bool android,
   String? production,
 }) {
   production ??= android ? _productionRewardedAndroid : _productionRewardedIos;
-  if (release && production.isNotEmpty) return production;
+  if (production.isEmpty) return null;
+  if (release) return production;
   return android ? _testRewardedAndroid : _testRewardedIos;
 }
 
-String? get _unitId => Platform.isAndroid || Platform.isIOS
+bool get _mobile => Platform.isAndroid || Platform.isIOS;
+
+String? get _unitId => _mobile
     ? rewardedAdUnitId(release: kReleaseMode, android: Platform.isAndroid)
     : null;
 
-/// Saves are only counted where an ad can refill them.
-bool get photoLimitEnabled => _unitId != null;
+/// Whether a recharge shows an ad first.
+bool get adsEnabled => _unitId != null;
+
+/// Lets widget tests, which run off-device, show the save limit.
+@visibleForTesting
+bool? photoLimitOverride;
+
+/// Saves are counted on phones, with or without ads.
+bool get photoLimitEnabled => photoLimitOverride ?? _mobile;
 
 enum RewardResult { earned, skipped, unavailable }
 
 /// Loads and shows one rewarded ad. Completes once the ad is closed, or with
-/// [RewardResult.unavailable] when none could be loaded or shown.
+/// [RewardResult.unavailable] when none could be loaded or shown. While ads
+/// are switched off the reward is granted without one.
 Future<RewardResult> showRewardedAd() async {
   final unitId = _unitId;
-  if (unitId == null) return RewardResult.unavailable;
+  if (unitId == null) return RewardResult.earned;
   final done = Completer<RewardResult>();
   void finish(RewardResult result) {
     if (!done.isCompleted) done.complete(result);

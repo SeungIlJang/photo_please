@@ -3,18 +3,18 @@ import 'package:photo_please/ads.dart';
 import 'package:photo_please/models.dart';
 
 void main() {
-  test('non-release builds use Google test rewarded units', () {
-    expect(
-      rewardedAdUnitId(release: false, android: true),
-      'ca-app-pub-3940256099942544/5224354917',
-    );
-    expect(
-      rewardedAdUnitId(release: false, android: false),
-      'ca-app-pub-3940256099942544/1712485313',
-    );
+  test('no build shows ads while the production unit is empty', () {
+    for (final release in [true, false]) {
+      for (final android in [true, false]) {
+        expect(
+          rewardedAdUnitId(release: release, android: android, production: ''),
+          isNull,
+        );
+      }
+    }
   });
 
-  test('release builds use the production unit once it is set', () {
+  test('with a production unit, only release builds use it', () {
     const production = 'ca-app-pub-1/2';
     expect(
       rewardedAdUnitId(release: true, android: true, production: production),
@@ -25,8 +25,8 @@ void main() {
       'ca-app-pub-3940256099942544/5224354917',
     );
     expect(
-      rewardedAdUnitId(release: true, android: true, production: ''),
-      'ca-app-pub-3940256099942544/5224354917',
+      rewardedAdUnitId(release: false, android: false, production: production),
+      'ca-app-pub-3940256099942544/1712485313',
     );
   });
 
