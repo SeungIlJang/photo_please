@@ -9,7 +9,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>완성한 사진을 사진 보관함에 저장하기 위해 사용합니다.</string>
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-9017259597860535~4266758388</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
