@@ -6,9 +6,9 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 // Production rewarded ad unit IDs from AdMob (ca-app-pub-XXXX/YYYY). While one
 // is empty that platform shows no ad at all and a recharge is granted at once.
 // For launch, set them together with the AdMob app ID in AndroidManifest.xml /
-// Info.plist, which still hold Google's test app IDs.
+// Info.plist. iOS is set; Android still holds Google's test app ID.
 const _productionRewardedAndroid = '';
-const _productionRewardedIos = '';
+const _productionRewardedIos = 'ca-app-pub-9017259597860535/6865001563';
 
 // Google's official test rewarded IDs, used by non-release builds once the
 // production IDs are set.
