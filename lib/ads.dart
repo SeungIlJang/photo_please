@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -45,6 +46,20 @@ bool get photoLimitEnabled => photoLimitOverride ?? _mobile;
 
 enum RewardResult { earned, skipped, unavailable }
 
+/// iOS asks once, before the first ad, whether ads may use the advertising
+/// identifier. Ads are still shown when the answer is no.
+Future<void> _askTrackingPermission() async {
+  if (!Platform.isIOS) return;
+  try {
+    final status = await AppTrackingTransparency.trackingAuthorizationStatus;
+    if (status == TrackingStatus.notDetermined) {
+      await AppTrackingTransparency.requestTrackingAuthorization();
+    }
+  } catch (_) {
+    // The ad can run without the identifier.
+  }
+}
+
 /// Loads and shows one rewarded ad. Completes once the ad is closed, or with
 /// [RewardResult.unavailable] when none could be loaded or shown. While ads
 /// are switched off the reward is granted without one.
@@ -56,6 +71,9 @@ Future<RewardResult> showRewardedAd() async {
     if (!done.isCompleted) done.complete(result);
   }
 
+  // The permission dialog waits for the user, so it is asked before the
+  // load timer starts.
+  await _askTrackingPermission();
   // Covers loading only; watching the ad has no time limit.
   final loadTimeout = Timer(
     const Duration(seconds: 15),
