@@ -19,6 +19,7 @@ dependencies:
   package_info_plus: ^10.2.2
   google_mobile_ads: ^9.2.0
   shorebird_code_push: ^2.0.7
+  app_tracking_transparency: ^2.0.7
 
 dev_dependencies:
   flutter_test:
