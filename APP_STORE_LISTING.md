@@ -24,7 +24,7 @@
 
 남친카메라. 이렇게 찍어줘는 참고 사진을 카메라 화면에 반투명하게 겹쳐 보며 배경과 사람의 위치를 쉽게 맞추도록 돕는 카메라 앱입니다.
 
-구독도 결제도 없이 모든 기능을 무료로 쓸 수 있습니다.
+구독도 결제도 없습니다. 사진 저장 횟수를 다 쓰면 광고를 보고 무료로 충전할 수 있습니다.
 
 ■ 사진 따라 찍기
 • 사진 보관함에서 참고 사진을 선택하면 카메라 화면에 바로 겹쳐 표시됩니다.
@@ -49,6 +49,11 @@
 
 카메라와 사진 접근 권한은 촬영, 참고 사진 선택, 완성 사진 저장에만 사용합니다.
 
+### 새로운 기능 (1.1.0)
+
+• 사진 저장 횟수가 생겼습니다. 처음 10회는 바로 저장할 수 있고, 다 쓰면 광고를 보고 10회씩 무료로 충전할 수 있습니다.
+• 홈 화면에 앱 버전을 표시합니다.
+
 ### URL
 
 - 개인정보처리방침: https://seungiljang.github.io/photo_please/privacy.html
@@ -70,6 +75,10 @@ To test the main flows:
 2. Or tap "새 구도 촬영", capture a background, place one or more person guides, then continue to the camera.
 3. Capture a photo, apply an optional filter, then save it to Photos or open the system share sheet.
 
-Photos and filter processing stay on the device. The reference image and person guides are not composited into the final photo. There is no backend, account, payment, or user-generated content service. The release build does not request ads.
+New in 1.1.0: saving photos uses a save count. The app starts with 10 free saves. When they run out, the user can choose to watch a Google AdMob rewarded ad to add 10 more saves. If no ad can be loaded, 3 saves are added without an ad. There is no purchase or subscription.
+
+Before the first ad, the app shows the App Tracking Transparency prompt once. Ads are still shown if tracking is denied, without the advertising identifier.
+
+Photos and filter processing stay on the device. The reference image and person guides are not composited into the final photo. There is no backend, account, payment, or user-generated content service.
 
 The interface supports Korean, English, and Japanese. Camera and Photos permissions are required only for the features described above.
