@@ -77,7 +77,7 @@ To test the main flows:
 
 New in 1.1.0: saving photos uses a save count. The app starts with 10 free saves. When they run out, the user can choose to watch a Google AdMob rewarded ad to add 10 more saves. If no ad can be loaded, 3 saves are added without an ad. There is no purchase or subscription.
 
-The App Tracking Transparency prompt appears once on first launch (from build 13), right after the camera permission prompt, before the ad SDK starts or any ad is requested. Ads are still shown if tracking is denied, without the advertising identifier.
+App Tracking Transparency (changed in build 13): the tracking permission prompt now appears on first launch, right after the camera permission prompt (or about one second after launch when no other system prompt is showing). It is requested before the ad SDK starts and before any ad is requested. In build 12 it only appeared before the first rewarded ad, after 10 saves, which is why it could not be located. Ads are still shown if tracking is denied, without the advertising identifier.
 
 Photos and filter processing stay on the device. The reference image and person guides are not composited into the final photo. There is no backend, account, payment, or user-generated content service.
 
