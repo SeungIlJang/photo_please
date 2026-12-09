@@ -49,6 +49,7 @@ void main() {
           child: PhotoPleaseApp(settings: settings, storage: storage),
         ),
       );
+      askTrackingPermissionAtLaunch();
     } catch (error, stack) {
       appFailure.show(error, stack, startup: true);
       runApp(const ErrorReportScreen(child: SizedBox.shrink()));

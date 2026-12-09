@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 // Production rewarded ad unit IDs from AdMob (ca-app-pub-XXXX/YYYY). While one
@@ -46,18 +47,44 @@ bool get photoLimitEnabled => photoLimitOverride ?? _mobile;
 
 enum RewardResult { earned, skipped, unavailable }
 
-/// iOS asks once, before the first ad, whether ads may use the advertising
-/// identifier. Ads are still shown when the answer is no.
+bool _askingTracking = false;
+AppLifecycleListener? _trackingListener;
+
+/// iOS asks once whether ads may use the advertising identifier. Ads are
+/// still shown when the answer is no.
 Future<void> _askTrackingPermission() async {
-  if (!Platform.isIOS) return;
+  if (!Platform.isIOS || _askingTracking) return;
+  _askingTracking = true;
   try {
-    final status = await AppTrackingTransparency.trackingAuthorizationStatus;
+    var status = await AppTrackingTransparency.trackingAuthorizationStatus;
     if (status == TrackingStatus.notDetermined) {
-      await AppTrackingTransparency.requestTrackingAuthorization();
+      status = await AppTrackingTransparency.requestTrackingAuthorization();
+    }
+    if (status != TrackingStatus.notDetermined) {
+      _trackingListener?.dispose();
+      _trackingListener = null;
     }
   } catch (_) {
     // The ad can run without the identifier.
+  } finally {
+    _askingTracking = false;
   }
+}
+
+/// Asks at launch, before anything is sent to the ad network. iOS shows the
+/// dialog only while the app is active, and drops the request silently when
+/// another system dialog (the camera permission) is up, so it is asked again
+/// each time the app becomes active until the user has answered.
+void askTrackingPermissionAtLaunch() {
+  if (!Platform.isIOS || !adsEnabled) return;
+  _trackingListener ??= AppLifecycleListener(onResume: _askTrackingPermission);
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    // The app is not yet active on the very first frame.
+    await Future<void>.delayed(const Duration(seconds: 1));
+    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      await _askTrackingPermission();
+    }
+  });
 }
 
 /// Loads and shows one rewarded ad. Completes once the ad is closed, or with
