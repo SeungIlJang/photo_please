@@ -589,7 +589,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   );
 }
 
-class TutorialScreen extends StatelessWidget {
+/// Pictures for the tutorial pages, in order; the texts are `tutNTitle` and
+/// `tutNBody` (one tip per line).
+const tutorialImages = ['home', 'guide', 'camera', 'match', 'result'];
+
+class TutorialScreen extends StatefulWidget {
   const TutorialScreen({
     super.key,
     required this.strings,
@@ -600,32 +604,148 @@ class TutorialScreen extends StatelessWidget {
   final AppSettings settings;
   final AppStorage storage;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(strings.t('tutorial'))),
-    body: SafeArea(
+  State<TutorialScreen> createState() => _TutorialScreenState();
+}
+
+class _TutorialScreenState extends State<TutorialScreen> {
+  final controller = PageController();
+  int page = 0;
+  String t(String key) => widget.strings.t(key);
+  bool get last => page == tutorialImages.length - 1;
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  void _go(int target) => controller.animateToPage(
+    target,
+    duration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  );
+
+  void _finish() {
+    widget.settings.update(tutorialDone: true);
+    widget.storage.save(widget.settings);
+    Navigator.pop(context);
+  }
+
+  Widget _page(BuildContext context, int index, double height) {
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: ListView.builder(
-              itemCount: 5,
-              itemBuilder: (_, i) => ListTile(
-                leading: CircleAvatar(child: Text('${i + 1}')),
-                title: Text(strings.t('step${i + 1}')),
+          SizedBox(
+            height: height * .5,
+            child: Center(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.asset(
+                  'assets/tutorial/${tutorialImages[index]}.jpg',
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
           ),
-          FilledButton(
-            onPressed: () {
-              settings.update(tutorialDone: true);
-              storage.save(settings);
-              Navigator.pop(context);
-            },
-            child: Text(strings.t('done')),
+          const SizedBox(height: 20),
+          Text(
+            t('tut${index + 1}Title'),
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
+          const SizedBox(height: 12),
+          for (final tip in t('tut${index + 1}Body').split('\n'))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3, right: 8),
+                    child: Icon(
+                      Icons.check_circle_outline,
+                      size: 18,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  Expanded(child: Text(tip, style: theme.textTheme.bodyLarge)),
+                ],
+              ),
+            ),
         ],
       ),
-    ),
-  );
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(t('tutorial')),
+        actions: [
+          if (!last) TextButton(onPressed: _finish, child: Text(t('skip'))),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) => PageView.builder(
+                  controller: controller,
+                  itemCount: tutorialImages.length,
+                  onPageChanged: (value) => setState(() => page = value),
+                  itemBuilder: (context, index) =>
+                      _page(context, index, constraints.maxHeight),
+                ),
+              ),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < tutorialImages.length; i++)
+                  Container(
+                    width: 8,
+                    height: 8,
+                    margin: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i == page ? color.primary : color.outlineVariant,
+                    ),
+                  ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Row(
+                children: [
+                  if (page > 0)
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => _go(page - 1),
+                        child: Text(t('previous')),
+                      ),
+                    ),
+                  if (page > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: last ? _finish : () => _go(page + 1),
+                      child: Text(t(last ? 'start' : 'next')),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class PrivacyScreen extends StatelessWidget {
